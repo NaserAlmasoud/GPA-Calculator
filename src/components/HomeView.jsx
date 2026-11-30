@@ -30,7 +30,7 @@ export default function HomeView({ terms, cumulative, onOpenTerm, onAddTerm, onO
             <button key={term.id} type="button" className="term-card" onClick={() => onOpenTerm(term.id)}>
               <span className="term-card-name" dir="auto">{term.name}</span>
               <span className="term-card-gpa" dir="ltr">{fmtGpa(s.gpa)}</span>
-              <span className="faint term-card-meta">{t('credits', { n: s.credits })} · {t('coursesCount', { n: term.courses.length })}</span>
+              <span className="faint term-card-meta">{t('credits', { n: s.credits })} · {term.kind === 'summary' ? t('termGpaOnly') : t('coursesCount', { n: term.courses.length })}</span>
             </button>
           );
         })}

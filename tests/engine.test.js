@@ -99,3 +99,16 @@ test('graduation calculator', () => {
   assert.equal(graduationNeeded({ target: 3.9, totalCredits: 130, currentGpa: 2, currentCredits: 100 }).status, 'unreachable');
   assert.equal(graduationNeeded({ target: 2, totalCredits: 130, currentGpa: 3.9, currentCredits: 125 }).status, 'secured');
 });
+
+test('GPA-only terms count in the cumulative GPA', () => {
+  const summary = { id: 's', name: '251', kind: 'summary', summary: { credits: '15', gpa: '3.2' }, courses: [] };
+  const empty = { id: 'e', name: '252', kind: 'summary', summary: { credits: '', gpa: '' }, courses: [] };
+  const withCourse = { id: 'c', name: '261', courses: [{ credits: '3', letterMode: 'manual', manualLetter: 'A+' }] };
+  const s = termSummary(summary);
+  assert.equal(s.gpa, 3.2);
+  assert.equal(s.gpaCredits, 15);
+  assert.equal(termSummary(empty).gpa, null);
+  const cum = cumulativeSummary([summary, empty, withCourse]);
+  assert.equal(cum.gpaCredits, 18);
+  assert.ok(Math.abs(cum.gpa - (3.2 * 15 + 4 * 3) / 18) < 1e-9);
+});

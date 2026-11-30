@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { I18n, makeT } from './i18n.js';
-import { useAppStore, useRoute, go, uid, newCourse, applyDistribution } from './store.js';
+import { useAppStore, useRoute, go, newTerm, newCourse, applyDistribution } from './store.js';
 import { cumulativeSummary } from './lib/grades.js';
 import Drawer from './components/Drawer.jsx';
 import TermView from './components/TermView.jsx';
 import HomeView from './components/HomeView.jsx';
 import CourseView from './components/CourseView.jsx';
-import { TermNameModal, AddCourseModal, SyllabusModal, GraduationModal } from './components/Modals.jsx';
+import { TermNameModal, AddTermModal, CourseModal, SyllabusModal, GraduationModal } from './components/Modals.jsx';
 import { Confirm, IconButton, Icon } from './components/ui.jsx';
 
 function useWide() {
@@ -72,10 +72,10 @@ export default function App() {
     fn(tm.courses.find((c) => c.id === course.id));
   });
 
-  const addTerm = (name) => {
-    const id = uid();
-    update((s) => { s.terms.push({ id, name, courses: [] }); });
-    go(id);
+  const addTerm = (data) => {
+    const term = newTerm(data);
+    update((s) => { s.terms.push(term); });
+    go(term.id);
     if (!wide) setMobileOpen(false);
   };
 
@@ -104,12 +104,14 @@ export default function App() {
         updateCourse={updateCourse}
         onBack={() => go(activeTerm.id)}
         onSyllabus={() => setModal({ type: 'syllabus' })}
+        onEdit={() => setModal({ type: 'editCourse' })}
         onDelete={() => setModal({ type: 'deleteCourse' })} />
     );
   } else {
     main = (
       <TermView term={activeTerm}
         onBack={goHome}
+        onSummary={(k, v) => updateTerm((tm) => { tm.summary[k] = v; })}
         onSetLetter={setCourseLetter}
         onOpenCourse={(cid) => go(activeTerm.id, cid)}
         onAddCourse={() => setModal({ type: 'addCourse' })}
@@ -140,7 +142,7 @@ export default function App() {
           </>
         )}
 
-        {modal?.type === 'addTerm' && <TermNameModal title={t('addTerm')} onSave={addTerm} onClose={closeModal} />}
+        {modal?.type === 'addTerm' && <AddTermModal onSave={addTerm} onClose={closeModal} />}
         {modal?.type === 'renameTerm' && (
           <TermNameModal title={t('renameTerm')} initial={activeTerm.name} onClose={closeModal}
             onSave={(name) => updateTerm((tm) => { tm.name = name; })} />
@@ -150,8 +152,13 @@ export default function App() {
             onYes={() => { update((s) => { s.terms = s.terms.filter((x) => x.id !== activeTerm.id); }); go(null); }} />
         )}
         {modal?.type === 'addCourse' && (
-          <AddCourseModal onClose={closeModal}
-            onAdd={(data) => updateTerm((tm) => { tm.courses.push(newCourse(data)); })} />
+          <CourseModal title={t('addCourse')} submitLabel={t('add')} onClose={closeModal}
+            onSave={(data) => updateTerm((tm) => { tm.courses.push(newCourse(data)); })} />
+        )}
+        {modal?.type === 'editCourse' && course && (
+          <CourseModal title={t('editCourse')} submitLabel={t('save')} onClose={closeModal}
+            initial={{ name: course.name, credits: course.credits }}
+            onSave={(data) => updateCourse((c) => { c.name = data.name; c.credits = data.credits; })} />
         )}
         {modal?.type === 'syllabus' && course && (
           <SyllabusModal course={course} onClose={closeModal}

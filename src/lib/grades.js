@@ -190,6 +190,12 @@ export function neededFor(result, targetPct) {
 // ---------- GPA ----------
 
 export function termSummary(term) {
+  if (term.kind === 'summary') {
+    const cr = toNum(term.summary?.credits) ?? 0;
+    const g = toNum(term.summary?.gpa);
+    const ok = g !== null && g >= 0 && g <= MAX_GPA && cr > 0;
+    return { credits: cr, gpaCredits: ok ? cr : 0, quality: ok ? g * cr : 0, gpa: ok ? g : null };
+  }
   let credits = 0;
   let gpaCredits = 0;
   let quality = 0;

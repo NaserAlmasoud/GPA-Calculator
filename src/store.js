@@ -20,6 +20,40 @@ function initialState() {
   };
 }
 
+// Fills in fields added in later versions so older saved data keeps working. Never drops data.
+function normalizeCourse(c) {
+  return {
+    distText: '', dist: null, scores: {}, items: {}, complete: {}, adjust: {},
+    letterMode: 'cutoffs', manualLetter: '', ...c,
+    credits: c.credits == null ? '' : String(c.credits),
+    cutoffs: { ...defaultCutoffs(), ...(c.cutoffs || {}) },
+  };
+}
+
+function normalizeTerm(t) {
+  return {
+    kind: 'courses', ...t,
+    summary: { credits: '', gpa: '', ...(t.summary || {}) },
+    courses: Array.isArray(t.courses) ? t.courses.map(normalizeCourse) : [],
+  };
+}
+
+export function normalizeState(saved) {
+  const base = initialState();
+  if (!saved || typeof saved !== 'object') return base;
+  return {
+    ...base,
+    ...saved,
+    version: base.version,
+    settings: { ...base.settings, ...saved.settings, grad: { ...base.settings.grad, ...saved.settings?.grad } },
+    terms: Array.isArray(saved.terms) ? saved.terms.map(normalizeTerm) : [],
+  };
+}
+
+export function newTerm({ name, kind = 'courses', credits = '', gpa = '' }) {
+  return { id: uid(), name, kind, summary: { credits: String(credits), gpa: String(gpa) }, courses: [] };
+}
+
 export function newCourse({ name, credits, distText }) {
   const course = {
     id: uid(),
@@ -59,12 +93,7 @@ export function useAppStore() {
 
   useEffect(() => {
     storage.load().then((saved) => {
-      const base = initialState();
-      if (saved && saved.version === 1) {
-        setState({ ...base, ...saved, settings: { ...base.settings, ...saved.settings, grad: { ...base.settings.grad, ...saved.settings?.grad } } });
-      } else {
-        setState(base);
-      }
+      setState(normalizeState(saved));
       loaded.current = true;
     });
   }, []);

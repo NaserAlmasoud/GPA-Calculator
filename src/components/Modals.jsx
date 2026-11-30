@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useI18n, fmtGpa } from '../i18n.js';
 import { parseDistribution } from '../lib/distribution.js';
 import { graduationNeeded, toNum } from '../lib/grades.js';
-import { Modal, NumInput } from './ui.jsx';
+import { Modal, NumInput, Segmented } from './ui.jsx';
 
 function DistStatus({ text }) {
   const { t } = useI18n();
@@ -37,32 +37,71 @@ export function TermNameModal({ title, initial = '', onSave, onClose }) {
   );
 }
 
-export function AddCourseModal({ onAdd, onClose }) {
+export function AddTermModal({ onSave, onClose }) {
   const { t } = useI18n();
   const [name, setName] = useState('');
+  const [kind, setKind] = useState('courses');
   const [credits, setCredits] = useState('');
-  const [text, setText] = useState('');
-  const [tried, setTried] = useState(false);
-
-  const onText = (v) => {
-    setText(v);
-    const r = parseDistribution(v);
-    if (r.ok) {
-      if (!name.trim() && r.dist.course) setName(r.dist.course);
-      if (!credits && r.dist.credits != null) setCredits(String(r.dist.credits));
-    }
-  };
-  const creditsOk = toNum(credits) !== null && toNum(credits) >= 0;
-  const distOk = !text.trim() || parseDistribution(text).ok;
+  const [gpa, setGpa] = useState('');
+  const summary = kind === 'summary';
+  const creditsOk = toNum(credits) !== null && toNum(credits) > 0;
+  const gpaOk = toNum(gpa) !== null && toNum(gpa) >= 0 && toNum(gpa) <= 4;
+  const ok = name.trim() && (!summary || (creditsOk && gpaOk));
   const submit = (e) => {
     e.preventDefault();
-    setTried(true);
-    if (!name.trim() || !creditsOk || !distOk) return;
-    onAdd({ name, credits, distText: text });
+    if (!ok) return;
+    onSave(summary ? { name: name.trim(), kind, credits, gpa } : { name: name.trim(), kind });
     onClose();
   };
   return (
-    <Modal title={t('addCourse')} onClose={onClose} wide>
+    <Modal title={t('addTerm')} onClose={onClose}>
+      <form onSubmit={submit} className="form">
+        <label className="field">
+          <span>{t('termName')}</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('termNameHint')} dir="auto" />
+        </label>
+        <Segmented label={t('termKind')} value={kind} onChange={setKind}
+          options={[{ value: 'courses', label: t('termWithCourses') }, { value: 'summary', label: t('termGpaOnly') }]} />
+        {summary && (
+          <>
+            <p className="muted">{t('termGpaOnlyHint')}</p>
+            <div className="form-row">
+              <label className="field">
+                <span>{t('creditsLabel')}</span>
+                <NumInput value={credits} onChange={setCredits} max={60} />
+              </label>
+              <label className="field">
+                <span>{t('termGpa')}</span>
+                <NumInput value={gpa} onChange={setGpa} max={4} />
+              </label>
+            </div>
+          </>
+        )}
+        <div className="modal-foot">
+          <button type="button" className="btn btn-secondary" onClick={onClose}>{t('cancel')}</button>
+          <button type="submit" className="btn btn-primary" disabled={!ok}>{t('add')}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+// Add a course (name + credits) or edit an existing one. The distribution is added later via Syllabus.
+export function CourseModal({ title, initial = { name: '', credits: '' }, submitLabel, onSave, onClose }) {
+  const { t } = useI18n();
+  const [name, setName] = useState(initial.name);
+  const [credits, setCredits] = useState(initial.credits);
+  const [tried, setTried] = useState(false);
+  const creditsOk = toNum(credits) !== null && toNum(credits) >= 0 && toNum(credits) <= 30;
+  const submit = (e) => {
+    e.preventDefault();
+    setTried(true);
+    if (!name.trim() || !creditsOk) return;
+    onSave({ name: name.trim(), credits: String(toNum(credits)) });
+    onClose();
+  };
+  return (
+    <Modal title={title} onClose={onClose}>
       <form onSubmit={submit} className="form">
         <div className="form-row">
           <label className="field grow">
@@ -75,15 +114,9 @@ export function AddCourseModal({ onAdd, onClose }) {
             <NumInput value={credits} onChange={setCredits} max={30} aria-invalid={(tried && !creditsOk) || undefined} />
           </label>
         </div>
-        <label className="field">
-          <span>{t('syllabusOptional')}</span>
-          <textarea className="code-area" rows={9} dir="ltr" spellCheck={false} value={text} onChange={(e) => onText(e.target.value)}
-            placeholder='{ "components": [ ... ] }' />
-        </label>
-        <DistStatus text={text} />
         <div className="modal-foot">
           <button type="button" className="btn btn-secondary" onClick={onClose}>{t('cancel')}</button>
-          <button type="submit" className="btn btn-primary">{t('add')}</button>
+          <button type="submit" className="btn btn-primary">{submitLabel}</button>
         </div>
       </form>
     </Modal>

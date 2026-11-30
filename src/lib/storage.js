@@ -1,14 +1,21 @@
 // Storage adapter. The app only talks to `storage.load()` and `storage.save(state)`,
 // both async, so a server-backed adapter can replace this one later without touching the UI.
 
+// Never rename this key: saved grades live under it and must survive site updates.
 const KEY = 'gpa-calculator:v1';
 
 export const localStorageAdapter = {
   async load() {
     try {
-      const raw = localStorage.getItem(KEY);
+      navigator.storage?.persist?.().catch(() => {});
+    } catch { /* not supported */ }
+    let raw = null;
+    try {
+      raw = localStorage.getItem(KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
+      // Unreadable data: keep a copy before the app saves over it.
+      try { if (raw) localStorage.setItem(`${KEY}:backup-${Date.now()}`, raw); } catch { /* ignore */ }
       return null;
     }
   },

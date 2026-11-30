@@ -4,7 +4,7 @@ import { courseResult, courseLetter, neededFor, itemsFor, defaultCutoffs, toNum,
 import { uid } from '../store.js';
 import { Icon, IconButton, NumInput, Segmented } from './ui.jsx';
 
-export default function CourseView({ term, course, unit, onUnit, updateCourse, onSyllabus, onDelete, onBack }) {
+export default function CourseView({ term, course, unit, onUnit, updateCourse, onSyllabus, onEdit, onDelete, onBack }) {
   const { t, lang } = useI18n();
   const result = courseResult(course);
   const letter = courseLetter(course, result);
@@ -18,6 +18,7 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
         <div className="title-row">
           <h1 dir="auto">{course.name}</h1>
           <span className="tag tag-pill">{t('credits', { n: course.credits || 0 })}</span>
+          <IconButton icon="edit" label={t('editCourse')} onClick={onEdit} />
           <span className="spacer" />
           <button type="button" className="btn btn-secondary" onClick={onSyllabus}><Icon name="book" />{t('syllabus')}</button>
           <IconButton icon="trash" label={t('deleteCourse')} onClick={onDelete} />

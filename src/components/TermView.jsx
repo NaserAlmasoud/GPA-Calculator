@@ -1,8 +1,8 @@
 import { useI18n, fmtGpa } from '../i18n.js';
 import { courseLetter, termSummary, MANUAL_LETTERS } from '../lib/grades.js';
-import { Icon, IconButton } from './ui.jsx';
+import { Icon, IconButton, NumInput } from './ui.jsx';
 
-export default function TermView({ term, onBack, onOpenCourse, onSetLetter, onAddCourse, onRename, onDelete }) {
+export default function TermView({ term, onBack, onSummary, onOpenCourse, onSetLetter, onAddCourse, onRename, onDelete }) {
   const { t } = useI18n();
   const s = termSummary(term);
   return (
@@ -22,6 +22,21 @@ export default function TermView({ term, onBack, onOpenCourse, onSetLetter, onAd
         </div>
       </header>
 
+      {term.kind === 'summary' ? (
+        <div className="card form">
+          <p className="muted">{t('termGpaOnlyHint')}</p>
+          <div className="form-row">
+            <label className="field">
+              <span>{t('creditsLabel')}</span>
+              <NumInput value={term.summary.credits} onChange={(v) => onSummary('credits', v)} max={60} />
+            </label>
+            <label className="field">
+              <span>{t('termGpa')}</span>
+              <NumInput value={term.summary.gpa} onChange={(v) => onSummary('gpa', v)} max={4} />
+            </label>
+          </div>
+        </div>
+      ) : (<>
       {term.courses.length === 0 && <p className="muted">{t('noCourses')}</p>}
       <div className="course-list">
         {term.courses.map((c) => {
@@ -50,6 +65,7 @@ export default function TermView({ term, onBack, onOpenCourse, onSetLetter, onAd
       <button type="button" className="round-add" aria-label={t('addCourse')} title={t('addCourse')} onClick={onAddCourse}>
         <Icon name="plus" />
       </button>
+      </>)}
     </section>
   );
 }
