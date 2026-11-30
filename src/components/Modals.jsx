@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useI18n, fmtGpa } from '../i18n.js';
 import { parseDistribution } from '../lib/distribution.js';
 import { graduationNeeded, toNum } from '../lib/grades.js';
-import { Modal, NumInput, Segmented } from './ui.jsx';
+import { Icon, Modal, NumInput, Segmented } from './ui.jsx';
+import { parseBackup } from '../store.js';
 
 function DistStatus({ text }) {
   const { t } = useI18n();
@@ -139,6 +140,44 @@ export function SyllabusModal({ course, onApply, onClose }) {
       <textarea className="code-area" rows={14} dir="ltr" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)}
         aria-label={t('syllabusTitle')} placeholder='{ "components": [ ... ] }' />
       <DistStatus text={text} />
+    </Modal>
+  );
+}
+
+export function BackupModal({ terms, onExport, onImport, onClose }) {
+  const { t } = useI18n();
+  const [pending, setPending] = useState(null);
+  const [error, setError] = useState('');
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    const s = parseBackup(await file.text());
+    if (s) setPending(s); else setError(t('backupInvalid'));
+  };
+  return (
+    <Modal title={t('backup')} onClose={onClose}>
+      <div className="form">
+        <p className="muted">{t('backupHint')}</p>
+        <button type="button" className="btn btn-primary" onClick={onExport} disabled={!terms.length}>
+          <Icon name="save" />{t('exportData')}
+        </button>
+        <label className="btn btn-secondary file-btn">
+          {t('importData')}
+          <input type="file" accept=".json,application/json" onChange={pick} hidden />
+        </label>
+        {error && <p className="status-line danger">{error}</p>}
+        {pending && (
+          <div className="card result">
+            <p>{t('importConfirm', { n: pending.terms.length })}</p>
+            <div className="modal-foot">
+              <button type="button" className="btn btn-secondary" onClick={() => setPending(null)}>{t('cancel')}</button>
+              <button type="button" className="btn btn-danger" onClick={() => { onImport(pending); onClose(); }}>{t('replaceData')}</button>
+            </div>
+          </div>
+        )}
+      </div>
     </Modal>
   );
 }

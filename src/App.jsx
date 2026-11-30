@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { I18n, makeT } from './i18n.js';
-import { useAppStore, useRoute, go, newTerm, newCourse, applyDistribution } from './store.js';
+import { useAppStore, useRoute, go, newTerm, newCourse, applyDistribution, exportBackup } from './store.js';
 import { cumulativeSummary } from './lib/grades.js';
 import Drawer from './components/Drawer.jsx';
 import TermView from './components/TermView.jsx';
 import HomeView from './components/HomeView.jsx';
 import CourseView from './components/CourseView.jsx';
-import { TermNameModal, AddTermModal, CourseModal, SyllabusModal, GraduationModal } from './components/Modals.jsx';
+import { TermNameModal, AddTermModal, CourseModal, SyllabusModal, GraduationModal, BackupModal } from './components/Modals.jsx';
 import { Confirm, IconButton, Icon } from './components/ui.jsx';
 
 function useWide() {
@@ -86,7 +86,8 @@ export default function App() {
       onAddTerm={() => setModal({ type: 'addTerm' })}
       onToggleLang={() => update((s) => { s.settings.lang = s.settings.lang === 'ar' ? 'en' : 'ar'; })}
       onCycleTheme={() => update((s) => { s.settings.theme = { system: 'light', light: 'dark', dark: 'system' }[s.settings.theme] || 'system'; })}
-      onOpenGrad={() => { setModal({ type: 'grad' }); if (!wide) setMobileOpen(false); }} />
+      onOpenGrad={() => { setModal({ type: 'grad' }); if (!wide) setMobileOpen(false); }}
+      onOpenBackup={() => { setModal({ type: 'backup' }); if (!wide) setMobileOpen(false); }} />
   );
 
   let main;
@@ -167,6 +168,11 @@ export default function App() {
         {modal?.type === 'deleteCourse' && course && (
           <Confirm text={t('deleteCourseConfirm', { name: course.name })} onClose={closeModal}
             onYes={() => { updateTerm((tm) => { tm.courses = tm.courses.filter((c) => c.id !== course.id); }); go(activeTerm.id); }} />
+        )}
+        {modal?.type === 'backup' && (
+          <BackupModal terms={terms} onClose={closeModal}
+            onExport={() => exportBackup(state)}
+            onImport={(s) => { update((d) => { d.terms = s.terms; d.settings = s.settings; }); go(null); }} />
         )}
         {modal?.type === 'grad' && (
           <GraduationModal grad={state.settings.grad} cumulative={cumulative} onClose={closeModal}

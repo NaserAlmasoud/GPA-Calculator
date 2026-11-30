@@ -2,7 +2,7 @@ import { useI18n, fmtGpa } from '../i18n.js';
 import { termSummary } from '../lib/grades.js';
 import { Icon } from './ui.jsx';
 
-export default function Drawer({ terms, activeId, cumulative, onHome, onSelect, onAddTerm, settings, onToggleLang, onCycleTheme, onOpenGrad }) {
+export default function Drawer({ terms, activeId, cumulative, onHome, onSelect, onAddTerm, settings, onToggleLang, onCycleTheme, onOpenGrad, onOpenBackup }) {
   const { t } = useI18n();
   const themeLabel = { system: t('themeSystem'), light: t('themeLight'), dark: t('themeDark') }[settings.theme];
   return (
@@ -36,6 +36,7 @@ export default function Drawer({ terms, activeId, cumulative, onHome, onSelect, 
 
       <div className="drawer-tools">
         <button type="button" className="btn btn-ghost tool" onClick={onOpenGrad}><Icon name="cap" />{t('graduation')}</button>
+        <button type="button" className="btn btn-ghost tool" onClick={onOpenBackup}><Icon name="save" />{t('backup')}</button>
         <button type="button" className="btn btn-ghost tool" onClick={onToggleLang}>
           <Icon name="globe" /><span lang={settings.lang === 'ar' ? 'en' : 'ar'}>{t('language')}</span>
         </button>

@@ -50,6 +50,28 @@ export function normalizeState(saved) {
   };
 }
 
+// ---- backup file ----
+export function exportBackup(state) {
+  const data = JSON.stringify({ app: 'gpa-calculator', exportedAt: new Date().toISOString(), ...state }, null, 2);
+  const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gpa-calculator-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Returns the normalized state, or null if the text is not a backup from this app.
+export function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { return null; }
+  if (!data || typeof data !== 'object' || !Array.isArray(data.terms)) return null;
+  const { app, exportedAt, ...state } = data;
+  return normalizeState(state);
+}
+
 export function newTerm({ name, kind = 'courses', credits = '', gpa = '' }) {
   return { id: uid(), name, kind, summary: { credits: String(credits), gpa: String(gpa) }, courses: [] };
 }

@@ -236,3 +236,4 @@ input[readonly] { color: var(--ink-muted); border-style: dashed; }
   .home-cgpa-value { font-size: 56px; line-height: 64px; }
   .title-row .btn { padding: var(--space-2) var(--space-3); }
 }
+.file-btn { cursor: pointer; justify-content: center; }

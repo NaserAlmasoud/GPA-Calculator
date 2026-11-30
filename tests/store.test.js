@@ -24,3 +24,12 @@ test('a different version number does not wipe data', () => {
   const s = normalizeState({ version: 7, terms: [{ id: 'x', name: 'old', courses: [] }] });
   assert.equal(s.terms.length, 1);
 });
+
+test('backup files are read back; other files are rejected', async () => {
+  const { parseBackup } = await import('../src/store.js');
+  const s = parseBackup(JSON.stringify({ app: 'gpa-calculator', exportedAt: 'x', version: 1, terms: [{ id: 'a', name: '261', courses: [] }] }));
+  assert.equal(s.terms[0].name, '261');
+  assert.equal(s.app, undefined);
+  assert.equal(parseBackup('not json'), null);
+  assert.equal(parseBackup('{"components": []}'), null);
+});
