@@ -1,0 +1,78 @@
+{
+  "course": "ISE 291",
+  "total": 100,
+  "components": [
+    {
+      "id": "homework",
+      "name": {
+        "en": "Homework",
+        "ar": "الواجبات"
+      },
+      "max": 5,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes (lowest dropped)",
+        "ar": "الاختبارات القصيرة (تُحذف الأقل)"
+      },
+      "max": 10,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average",
+        "drop": 1
+      }
+    },
+    {
+      "id": "project",
+      "name": {
+        "en": "Term Project",
+        "ar": "مشروع الفصل"
+      },
+      "max": 10
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 35
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 35
+    },
+    {
+      "id": "attendance",
+      "name": {
+        "en": "Attendance",
+        "ar": "الحضور"
+      },
+      "max": 5
+    }
+  ],
+  "letter": {
+    "mode": "fixed",
+    "cutoffs": {
+      "A+": 95,
+      "A": 90,
+      "B+": 85,
+      "B": 80,
+      "C+": 75,
+      "C": 70,
+      "D+": 65,
+      "D": 60
+    }
+  }
+}

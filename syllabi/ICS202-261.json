@@ -1,0 +1,86 @@
+{
+  "course": "ICS 202",
+  "credits": 4,
+  "total": 100,
+  "components": [
+    {
+      "id": "homework",
+      "name": {
+        "en": "Homework",
+        "ar": "الواجبات"
+      },
+      "max": 5,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "classwork",
+      "name": {
+        "en": "Class Work (quizzes & activities)",
+        "ar": "أعمال الفصل (اختبارات قصيرة وأنشطة)"
+      },
+      "max": 20,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "labtasks",
+      "name": {
+        "en": "Lab Tasks",
+        "ar": "مهام المعمل"
+      },
+      "max": 5,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "labproject",
+      "name": {
+        "en": "Lab Project",
+        "ar": "مشروع المعمل"
+      },
+      "max": 5
+    },
+    {
+      "id": "labtest1",
+      "name": {
+        "en": "Lab Test 1",
+        "ar": "اختبار المعمل 1"
+      },
+      "max": 5
+    },
+    {
+      "id": "labtest2",
+      "name": {
+        "en": "Lab Test 2",
+        "ar": "اختبار المعمل 2"
+      },
+      "max": 5
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 25
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 30
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "course": "ICS 343",
+  "credits": 4,
+  "total": 100,
+  "components": [
+    {
+      "id": "lab",
+      "name": {
+        "en": "Lab Activities & Tests",
+        "ar": "أنشطة واختبارات المعمل"
+      },
+      "max": 25,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "homework",
+      "name": {
+        "en": "Homework (4 × 2%)",
+        "ar": "الواجبات (4 × 2%)"
+      },
+      "max": 8,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "activities",
+      "name": {
+        "en": "Online Tests & Class Activities",
+        "ar": "الاختبارات الإلكترونية والأنشطة الصفية"
+      },
+      "max": 4,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes (best 3 of 4)",
+        "ar": "الاختبارات القصيرة (أفضل 3 من 4)"
+      },
+      "max": 10,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average",
+        "best": 3
+      }
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 25
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 28
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

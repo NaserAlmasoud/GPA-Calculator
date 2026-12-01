@@ -1,0 +1,78 @@
+{
+  "course": "SWE 363",
+  "total": 100,
+  "components": [
+    {
+      "id": "attendance",
+      "name": {
+        "en": "Attendance",
+        "ar": "الحضور"
+      },
+      "max": 5
+    },
+    {
+      "id": "active",
+      "name": {
+        "en": "Active Learning Efforts",
+        "ar": "أنشطة التعلم النشط"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "portfolio",
+      "name": {
+        "en": "Portfolio Assignments",
+        "ar": "واجبات ملف الأعمال"
+      },
+      "max": 5,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes",
+        "ar": "الاختبارات القصيرة"
+      },
+      "max": 15,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 20
+    },
+    {
+      "id": "project",
+      "name": {
+        "en": "Project",
+        "ar": "المشروع"
+      },
+      "max": 20
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 25
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}
