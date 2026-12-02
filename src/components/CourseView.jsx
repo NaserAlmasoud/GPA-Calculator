@@ -213,7 +213,10 @@ function ComponentRow({ comp, part, course, updateCourse, lang }) {
             {t('allEntered')}
           </label>
         )}
-        {filtered && part.itemInfo && <span className="faint">{t('itemsUsed', { used: part.itemInfo.used, entered: part.itemInfo.entered })}</span>}
+        {part.graded && !part.complete && (
+          <span className="faint">{t('itemsSoFar', { pct: iso(`${fmt((part.raw / part.gradedMax) * 100, 1)}%`), open: iso(fmt(comp.max - part.gradedMax)) })}</span>
+        )}
+        {filtered && part.itemInfo && part.complete && <span className="faint">{t('itemsUsed', { used: part.itemInfo.used, entered: part.itemInfo.entered })}</span>}
       </div>
       {comp.adjust && <AdjustBox comp={comp} part={part} course={course} updateCourse={updateCourse} lang={lang} />}
     </div>
@@ -234,6 +237,7 @@ function AdjustBox({ comp, part, course, updateCourse, lang }) {
       lo: iso(fmt(info.lo)), hi: iso(fmt(info.hi)), y: iso(`y = ${fmt(info.y)}`), delta: iso(`${info.delta >= 0 ? '+' : ''}${fmt(info.delta)}`),
     });
   } else if (info?.status === 'error') msg = t('adjustError');
+  else if (info?.status === 'pending') msg = t('adjustPending');
   else if (!part.graded && comp.adjust.inputs.every(({ key }) => toNum(vals[key]) !== null)) msg = '';
   return (
     <div className="adjust">

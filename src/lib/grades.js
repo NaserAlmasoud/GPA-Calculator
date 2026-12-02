@@ -48,20 +48,35 @@ export function itemsFor(comp, course) {
   return [];
 }
 
-function combineItems(comp, items) {
-  let valid = items
-    .map((it) => ({ s: toNum(it.score), m: toNum(it.max) }))
-    .filter((x) => x.s !== null && x.m !== null && x.m > 0)
-    .map((x) => ({ ...x, pct: x.s / x.m }));
-  if (!valid.length) return null;
+// Every box is a share of the component: entered boxes are earned, empty boxes are still open.
+// `closed` (the "All items entered" tick) counts empty boxes as 0.
+// best/drop keep the K highest boxes (by %), so K boxes make up the component.
+function combineItems(comp, items, closed) {
   const cfg = comp.items;
-  valid.sort((a, b) => b.pct - a.pct);
-  if (cfg.best && valid.length > cfg.best) valid = valid.slice(0, cfg.best);
-  if (cfg.drop && valid.length > cfg.drop) valid = valid.slice(0, valid.length - cfg.drop);
-  const ratio = cfg.combine === 'average'
-    ? valid.reduce((a, x) => a + x.pct, 0) / valid.length
-    : valid.reduce((a, x) => a + x.s, 0) / valid.reduce((a, x) => a + x.m, 0);
-  return { raw: ratio * comp.max, used: valid.length, entered: items.filter((it) => toNum(it.score) !== null).length };
+  const slots = items
+    .map((it) => ({ s: toNum(it.score), m: toNum(it.max) }))
+    .filter((x) => x.m !== null && x.m > 0);
+  const n = slots.length;
+  const entered = slots.filter((x) => x.s !== null).length;
+  if (!n) return null;
+  let k = n;
+  if (cfg.best) k = Math.min(k, cfg.best);
+  if (cfg.drop) k = Math.max(1, k - cfg.drop);
+  let pool = slots.map((x) => (x.s === null && closed ? { ...x, s: 0 } : x)).filter((x) => x.s !== null);
+  if (!pool.length) return { earned: 0, gradedMax: 0, used: 0, entered, slots: k };
+  pool = pool.map((x) => ({ ...x, pct: x.s / x.m })).sort((p, q) => q.pct - p.pct).slice(0, k);
+  let earned;
+  let gradedMax;
+  if (cfg.combine === 'average') {
+    earned = (pool.reduce((t, x) => t + x.pct, 0) / k) * comp.max;
+    gradedMax = (pool.length / k) * comp.max;
+  } else {
+    const denom = (slots.reduce((t, x) => t + x.m, 0) / n) * k; // max points of the K boxes that count
+    earned = (pool.reduce((t, x) => t + x.s, 0) / denom) * comp.max;
+    gradedMax = Math.min((pool.reduce((t, x) => t + x.m, 0) / denom) * comp.max, comp.max);
+  }
+  if (pool.length >= k) gradedMax = comp.max;
+  return { earned: Math.min(earned, comp.max), gradedMax, used: pool.length, entered, slots: k };
 }
 
 function applyAdjust(comp, raw, course) {
@@ -98,28 +113,30 @@ function applyAdjust(comp, raw, course) {
 
 export function componentResult(comp, course) {
   let raw = null;
-  let complete = false;
+  let gradedMax = 0;
   let itemInfo = null;
   if (comp.items) {
-    const items = itemsFor(comp, course);
-    const c = combineItems(comp, items);
-    if (c) raw = c.raw;
+    const c = combineItems(comp, itemsFor(comp, course), !!course.complete?.[comp.id]);
     itemInfo = c;
-    const filledAll = items.length > 0 && items.every((it) => toNum(it.score) !== null);
-    complete = raw !== null && (comp.items.addable ? !!course.complete?.[comp.id] : filledAll);
+    if (c && c.gradedMax > 0) { raw = c.earned; gradedMax = c.gradedMax; }
   } else {
     const n = toNum(course.scores?.[comp.id]);
-    if (n !== null) raw = clamp(n, 0, comp.max);
-    complete = raw !== null;
+    if (n !== null) { raw = clamp(n, 0, comp.max); gradedMax = comp.max; }
   }
+  const complete = raw !== null && gradedMax >= comp.max - 1e-9;
   let value = raw;
   let adjust = null;
   if (raw !== null && comp.adjust) {
-    const r = applyAdjust(comp, raw, course);
-    value = r.value;
-    adjust = r.info;
+    // The adjustment compares the full component score with the class average, so it waits for every item.
+    if (complete) {
+      const r = applyAdjust(comp, raw, course);
+      value = r.value;
+      adjust = r.info;
+    } else {
+      adjust = { status: 'pending' };
+    }
   }
-  return { id: comp.id, max: comp.max, raw, value, graded: raw !== null, complete, adjust, itemInfo };
+  return { id: comp.id, max: comp.max, raw, value, gradedMax, graded: raw !== null, complete, adjust, itemInfo };
 }
 
 // ---------- course ----------
@@ -133,9 +150,8 @@ export function courseResult(course) {
   let secured = 0;
   let openMax = 0;
   for (const p of parts) {
-    if (p.graded) { earned += p.value; gradedMax += p.max; }
-    if (p.complete) secured += p.value;
-    else openMax += p.max;
+    if (p.graded) { earned += p.value; gradedMax += p.gradedMax; secured += p.value; }
+    openMax += p.max - p.gradedMax;
   }
   const total = dist.total;
   const allDone = parts.every((p) => p.complete);

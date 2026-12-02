@@ -47,14 +47,14 @@ test('MATH 208 totals and class-work shift', () => {
   near(cw.adjust.y, 27);
   near(cw.value, 36.75);
   near(r.earned, 60 + 36.75);
-  // class work not marked complete -> open; open = exam2 + final + classwork
-  near(r.secured, 60);
-  near(r.openMax, 75 + 105 + 45);
-  near(r.maxPossible, 285);
-  // needed for 80% = 240 pts -> need 180 of 225
+  // every class-work box is filled -> counted; open = exam2 + final
+  near(r.secured, 96.75);
+  near(r.openMax, 75 + 105);
+  near(r.maxPossible, 276.75);
+  // needed for 80% = 240 pts -> need 143.25 of 180
   const n = neededFor(r, 80);
   assert.equal(n.status, 'ok');
-  near(n.need, 180);
+  near(n.need, 143.25);
 });
 
 test('shift is capped to component max and avg in range means no change', () => {
@@ -111,4 +111,36 @@ test('GPA-only terms count in the cumulative GPA', () => {
   const cum = cumulativeSummary([summary, empty, withCourse]);
   assert.equal(cum.gpaCredits, 18);
   assert.ok(Math.abs(cum.gpa - (3.2 * 15 + 4 * 3) / 18) < 1e-9);
+});
+
+test('empty item boxes are remaining points, not ignored', () => {
+  const dist = parseDistribution(JSON.stringify({ total: 100, components: [
+    { id: 'q', name: 'Quizzes', max: 44, items: { addable: true } },
+    { id: 'x', name: 'Rest', max: 56 }] })).dist;
+  const box = (s) => ({ id: String(Math.random()), score: s, max: '10' });
+  const items = { q: ['7.5', '7.5', '6.7', '10', '', '', '', '', ''].map(box) };
+  const r = courseResult({ dist, scores: {}, items, complete: {}, adjust: {} });
+  const q = r.parts[0];
+  near(q.value, (31.7 / 90) * 44);      // 15.50 earned so far
+  near(q.gradedMax, (40 / 90) * 44);    // 4 of 9 boxes graded
+  assert.equal(q.complete, false);
+  near(r.openMax, 44 - (40 / 90) * 44 + 56);
+  near(r.pctSoFar, 79.25);              // projection uses graded work only
+  // ticking "All items entered" counts empty boxes as 0
+  const done = courseResult({ dist, scores: {}, items, complete: { q: true }, adjust: {} }).parts[0];
+  assert.equal(done.complete, true);
+  near(done.value, (31.7 / 90) * 44);
+});
+
+test('best-of with some boxes still empty', () => {
+  const dist = parseDistribution(JSON.stringify({ components: [
+    { id: 'q', max: 10, items: { count: 4, best: 3, combine: 'average' } }] })).dist;
+  const items = { q: [{ score: '10', max: '10' }, { score: '5', max: '10' }, { score: '', max: '10' }, { score: '', max: '10' }] };
+  const q = courseResult({ dist, scores: {}, items, complete: {}, adjust: {} }).parts[0];
+  near(q.value, 5);                  // (1 + 0.5) / 3 * 10
+  near(q.gradedMax, 20 / 3);         // 2 of the 3 counted boxes
+  items.q[2].score = '9'; items.q[3].score = '2';
+  const full = courseResult({ dist, scores: {}, items, complete: {}, adjust: {} }).parts[0];
+  near(full.value, 8);               // best 3: 10, 9, 5
+  assert.equal(full.complete, true);
 });
