@@ -5,7 +5,9 @@ A static, bilingual (English / Arabic) GPA calculator built with React + Vite on
 **Live site:** https://naseralmasoud.github.io/GPA-Calculator/
 
 - Terms → courses → grade components, with term GPA, cumulative GPA and credits
-- Each course gets its grade distribution from text pasted into the **Syllabus / المنهج** box
+- Each course gets its grade distribution from the **Syllabus / المنهج** editor (sections, parts, drop the worst, total check) or pasted text
+- Ready-made courses: pick a course when adding it and its distribution is filled in
+- Previous terms' cutoffs: enter this term's class average and use the cutoffs of the closest term
 - Per-item scores, addable items (quizzes, class work), drop-lowest / best-N-of-M, averaging
 - Formula-based adjustments (e.g. class work shifted toward a target from the class medians)
 - Letter grade from your own cutoffs, or picked by hand
@@ -78,8 +80,9 @@ Paste JSON like this into the Syllabus box:
 | `total` | Course total. Defaults to the sum of the components' `max`. |
 | `components[].max` | Points the component is worth (use percentages if the syllabus does, with `total: 100`). |
 | `name` | A string, or `{ "en": ..., "ar": ... }`. |
-| `items` | Makes the component a list of scores. `count`: fixed number of slots. `addable`: the student adds items with **+** (the default when there's no `count`). `combine`: `"points"` (sum of marks ÷ sum of max) or `"average"` (each item weighs the same). `drop`: drop the N lowest. `best`: keep the best N. `defaultMax`: max for new items. |
+| `items` | Makes the component a list of scores. `count`: fixed number of slots. `addable`: the student adds items with **+** (the default when there's no `count`). `combine`: `"points"` (sum of marks ÷ sum of max) or `"average"` (each item weighs the same). `drop`: drop the N lowest. `best`: keep the best N. `defaultMax`: max for new items. `maxes`: one max per part, e.g. `[10, 10, 20]` (sets the count). |
 | `adjust` | Moves the component's score using values the student enters. `inputs`: the values to ask for. `target`: a formula over those inputs. `of`: which input is the class/section average. The average is brought into `[target − range, target + range]`; `"shift"` moves the student's score by the same amount, `"scale"` multiplies it by the same ratio. The result is capped to `0 … max`. |
+| `pastTerms` | Optional. Earlier terms' cutoffs: `[{ "term": "251", "average": 71.4, "cutoffs": { "A+": 93, "A": 88, ... } }]`. `average` is that term's class average in %. The student enters this term's average, the closest term is highlighted, and they choose which term's cutoffs to use. |
 | `letter` | `{ "mode": "curve" }` lets the student enter cutoffs or pick a letter. `{ "mode": "fixed", "cutoffs": { "A+": 95, "A": 90, ... } }` prefills the cutoffs (in %). |
 
 Formulas support numbers, input names, `+ - * / ^`, parentheses and `min`, `max`, `clamp`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `avg`.
@@ -87,3 +90,7 @@ Formulas support numbers, input names, `+ - * / ^`, parentheses and `min`, `max`
 ## Fonts
 
 Manrope and Source Serif 4 are under the SIL Open Font License. Thmanyah is free for personal and commercial use including web embedding, but its files must not be redistributed on their own or modified, so keep them as part of the site.
+
+## Ready-made courses
+
+Every file in `syllabi/` is bundled into the site and shows up in the **Add course** search. Name files `<COURSE>-<TERM>.json` (for example `MATH208-261.json`), and set `course` and `credits` in the file. Add `pastTerms` to a file to offer previous terms' cutoffs for that course; courses added earlier pick them up from the catalog automatically. Push to `main` and the site redeploys.

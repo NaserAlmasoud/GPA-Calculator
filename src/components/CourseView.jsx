@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n, fmt } from '../i18n.js';
-import { courseResult, courseLetter, neededFor, itemsFor, defaultCutoffs, toNum, SCALE, MANUAL_LETTERS } from '../lib/grades.js';
+import { courseResult, courseLetter, neededFor, itemsFor, defaultCutoffs, toNum, closestPastTerm, SCALE, MANUAL_LETTERS } from '../lib/grades.js';
+import { pastTermsFor } from '../lib/catalog.js';
 import { uid } from '../store.js';
 import { Icon, IconButton, NumInput, Segmented } from './ui.jsx';
 
@@ -43,6 +44,7 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
               <ComponentRow key={comp.id} comp={comp} part={result.parts[i]} course={course} updateCourse={updateCourse} lang={lang} />
             ))}
           </div>
+          <PastTerms course={course} updateCourse={updateCourse} />
         </>
       )}
     </section>
@@ -107,7 +109,7 @@ function LetterBox({ course, letter, updateCourse }) {
                 <label key={s.letter} className="cutoff">
                   <span dir="ltr">{s.letter} ≥</span>
                   <NumInput value={cut[s.letter] ?? ''} max={100}
-                    onChange={(v) => updateCourse((c) => { c.cutoffs = { ...(c.cutoffs || defaultCutoffs()), [s.letter]: v }; })} />
+                    onChange={(v) => updateCourse((c) => { c.cutoffs = { ...(c.cutoffs || defaultCutoffs()), [s.letter]: v }; c.cutoffsTerm = ''; })} />
                 </label>
               ))}
             </div>
@@ -256,6 +258,51 @@ function AdjustBox({ comp, part, course, updateCourse, lang }) {
       {info?.status === 'ok' && ofVal !== null && (
         <p className="adjust-result" dir="ltr"><span className="faint">{fmt(part.raw)} →</span> <b>{fmt(part.value)}</b> <span className="faint">/ {fmt(comp.max)}</span></p>
       )}
+    </div>
+  );
+}
+
+const CUT_LETTERS = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D'];
+
+function PastTerms({ course, updateCourse }) {
+  const { t } = useI18n();
+  const terms = pastTermsFor(course);
+  if (!terms.length) return null;
+  const closest = closestPastTerm(terms, course.classAverage);
+  const use = (p) => updateCourse((c) => {
+    c.cutoffs = { ...defaultCutoffs(), ...Object.fromEntries(Object.entries(p.cutoffs).map(([k, v]) => [k, String(v)])) };
+    c.letterMode = 'cutoffs';
+    c.cutoffsTerm = p.term;
+  });
+  return (
+    <div className="card past-terms">
+      <span className="label-sm">{t('pastTerms')}</span>
+      <p className="muted">{t('pastTermsHint')}</p>
+      <label className="field-inline">
+        <span>{t('classAverage')}</span>
+        <NumInput value={course.classAverage ?? ''} max={100} onChange={(v) => updateCourse((c) => { c.classAverage = v; })} />
+      </label>
+      <div className="past-list">
+        {terms.map((p, i) => {
+          const inUse = course.letterMode === 'cutoffs' && course.cutoffsTerm === p.term;
+          return (
+            <div key={p.term + i} className={`past-row ${i === closest ? 'closest' : ''}`}>
+              <div className="past-head">
+                <b dir="ltr">{p.term}</b>
+                <span className="faint">{t('termAvg', { n: iso(p.average === null ? '—' : `${fmt(p.average, 1)}%`) })}</span>
+                {i === closest && <span className="tag tag-pill">{t('closest')}</span>}
+                <span className="spacer" />
+                {inUse
+                  ? <span className="status-line success">✓ {t('inUse')}</span>
+                  : <button type="button" className="btn btn-secondary small" onClick={() => use(p)}>{t('useTerm')}</button>}
+              </div>
+              <div className="past-cuts" dir="ltr">
+                {CUT_LETTERS.filter((l) => p.cutoffs[l] != null).map((l) => <span key={l}><b>{l}</b> {fmt(p.cutoffs[l])}</span>)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

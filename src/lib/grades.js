@@ -43,7 +43,7 @@ export function itemsFor(comp, course) {
   const list = course.items?.[comp.id];
   if (list) return list;
   if (comp.items?.count) {
-    return Array.from({ length: comp.items.count }, (_, i) => ({ id: `i${i + 1}`, score: '', max: String(comp.items.defaultMax) }));
+    return Array.from({ length: comp.items.count }, (_, i) => ({ id: `i${i + 1}`, score: '', max: String(comp.items.maxes?.[i] ?? comp.items.defaultMax) }));
   }
   return [];
 }
@@ -137,6 +137,20 @@ export function componentResult(comp, course) {
     }
   }
   return { id: comp.id, max: comp.max, raw, value, gradedMax, graded: raw !== null, complete, adjust, itemInfo };
+}
+
+// Past term whose class average is closest to `avg` (index into pastTerms), or -1.
+export function closestPastTerm(pastTerms, avg) {
+  const a = toNum(avg);
+  if (a === null || !pastTerms?.length) return -1;
+  let best = -1;
+  let diff = Infinity;
+  pastTerms.forEach((p, i) => {
+    if (p.average === null) return;
+    const d = Math.abs(p.average - a);
+    if (d < diff) { diff = d; best = i; }
+  });
+  return best;
 }
 
 // ---------- course ----------

@@ -153,7 +153,7 @@ export default function App() {
             onYes={() => { update((s) => { s.terms = s.terms.filter((x) => x.id !== activeTerm.id); }); go(null); }} />
         )}
         {modal?.type === 'addCourse' && (
-          <CourseModal title={t('addCourse')} submitLabel={t('add')} onClose={closeModal}
+          <CourseModal title={t('addCourse')} submitLabel={t('add')} onClose={closeModal} withCatalog
             onSave={(data) => updateTerm((tm) => { tm.courses.push(newCourse(data)); })} />
         )}
         {modal?.type === 'editCourse' && course && (

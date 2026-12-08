@@ -237,3 +237,29 @@ input[readonly] { color: var(--ink-muted); border-style: dashed; }
   .title-row .btn { padding: var(--space-2) var(--space-3); }
 }
 .file-btn { cursor: pointer; justify-content: center; }
+
+/* distribution editor */
+.syllabus-tabs { margin-bottom: var(--space-4); }
+.dist-editor { display: flex; flex-direction: column; gap: var(--space-3); }
+.dist-editor .card + .card { margin-top: 0; }
+.dist-section { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.dist-section .form-row { align-items: flex-end; }
+.dist-section .items { margin-top: 0; }
+.dist-del { align-self: flex-end; margin-bottom: 4px; }
+.part-no { min-inline-size: 18px; text-align: center; font-size: 13px; }
+.dist-note { margin: 0; font-size: 14px; }
+.dist-add { align-self: flex-start; }
+/* ready courses */
+.catalog-results { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.catalog-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); text-align: start; padding: 8px 12px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); background: var(--bg); color: var(--ink); cursor: pointer; font-family: var(--font-display); }
+.catalog-item:hover { background: var(--bg-selection); }
+.picked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+/* previous terms */
+.past-terms { display: flex; flex-direction: column; gap: var(--space-3); }
+.past-terms p { margin: 0; }
+.past-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.past-row { padding: var(--space-3); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); }
+.past-row.closest { border-color: var(--accent); background: var(--accent-soft); }
+.past-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.past-cuts { display: flex; flex-wrap: wrap; gap: 4px var(--space-3); margin-top: var(--space-2); font-size: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.past-cuts b { color: var(--ink); }

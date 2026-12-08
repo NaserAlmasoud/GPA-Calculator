@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { storage } from './lib/storage.js';
-import { defaultCutoffs } from './lib/grades.js';
+import { defaultCutoffs, itemsFor } from './lib/grades.js';
 import { parseDistribution } from './lib/distribution.js';
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -101,6 +101,18 @@ export function applyDistribution(course, text) {
   if (!r.ok) return r;
   course.distText = text;
   course.dist = r.dist;
+  // Fixed lists of parts: follow the new count and maxes, keep scores already entered.
+  for (const comp of r.dist.components) {
+    const saved = course.items?.[comp.id];
+    if (!comp.items?.count || !saved) continue;
+    const fresh = itemsFor(comp, { items: {} });
+    course.items[comp.id] = fresh.map((it, i) => ({
+      ...it,
+      id: saved[i]?.id || it.id,
+      score: saved[i]?.score ?? '',
+      max: comp.items.maxes ? it.max : saved[i]?.max ?? it.max,
+    }));
+  }
   if (!course.name && r.dist.course) course.name = r.dist.course;
   if ((course.credits === '' || course.credits == null) && r.dist.credits != null) course.credits = String(r.dist.credits);
   if (r.dist.letter.mode === 'fixed' && Object.keys(r.dist.letter.cutoffs).length) {

@@ -4,6 +4,8 @@ import { parseDistribution } from '../lib/distribution.js';
 import { graduationNeeded, toNum } from '../lib/grades.js';
 import { Icon, Modal, NumInput, Segmented } from './ui.jsx';
 import { parseBackup } from '../store.js';
+import { searchCatalog } from '../lib/catalog.js';
+import DistEditor, { draftFromRaw, rawFromDraft, draftProblems } from './DistEditor.jsx';
 
 function DistStatus({ text }) {
   const { t } = useI18n();
@@ -88,22 +90,47 @@ export function AddTermModal({ onSave, onClose }) {
 }
 
 // Add a course (name + credits) or edit an existing one. The distribution is added later via Syllabus.
-export function CourseModal({ title, initial = { name: '', credits: '' }, submitLabel, onSave, onClose }) {
+export function CourseModal({ title, initial = { name: '', credits: '' }, submitLabel, onSave, onClose, withCatalog = false }) {
   const { t } = useI18n();
   const [name, setName] = useState(initial.name);
   const [credits, setCredits] = useState(initial.credits);
   const [tried, setTried] = useState(false);
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState(null);
+  const results = withCatalog && !picked ? searchCatalog(query) : [];
+  const pick = (c) => { setPicked(c); setName(c.name); if (c.credits != null) setCredits(String(c.credits)); setQuery(''); };
   const creditsOk = toNum(credits) !== null && toNum(credits) >= 0 && toNum(credits) <= 30;
   const submit = (e) => {
     e.preventDefault();
     setTried(true);
     if (!name.trim() || !creditsOk) return;
-    onSave({ name: name.trim(), credits: String(toNum(credits)) });
+    onSave({ name: name.trim(), credits: String(toNum(credits)), ...(picked ? { distText: picked.text } : {}) });
     onClose();
   };
   return (
     <Modal title={title} onClose={onClose}>
       <form onSubmit={submit} className="form">
+        {withCatalog && (picked ? (
+          <p className="status-line success picked" dir="auto">
+            ✓ {t('readyPicked', { name: picked.name, term: picked.term || '—' })}
+            <button type="button" className="btn btn-ghost small" onClick={() => setPicked(null)}>{t('readyRemove')}</button>
+          </p>
+        ) : (
+          <div className="field">
+            <span>{t('readySearch')}</span>
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('readySearchHint')} dir="auto" />
+            {query.trim() && (results.length ? (
+              <div className="catalog-results">
+                {results.map((c) => (
+                  <button type="button" key={c.file} className="catalog-item" onClick={() => pick(c)}>
+                    <b dir="ltr">{c.name}</b>
+                    <span className="faint">{c.term && `${t('termShort')} ${c.term}`}{c.credits != null && ` · ${t('credits', { n: c.credits })}`}{c.dist.pastTerms.length ? ` · ${t('hasPastTerms')}` : ''}</span>
+                  </button>
+                ))}
+              </div>
+            ) : <span className="faint">{t('readyNone')}</span>)}
+          </div>
+        ))}
         <div className="form-row">
           <label className="field grow">
             <span>{t('courseName')}</span>
@@ -125,21 +152,47 @@ export function CourseModal({ title, initial = { name: '', credits: '' }, submit
 }
 
 export function SyllabusModal({ course, onApply, onClose }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const initialRaw = (() => { try { return course.distText ? JSON.parse(course.distText) : null; } catch { return null; } })();
+  const [tab, setTab] = useState(course.distText && !initialRaw ? 'text' : 'editor');
+  const [draft, setDraft] = useState(() => draftFromRaw(initialRaw, lang));
   const [text, setText] = useState(course.distText || '');
   const r = text.trim() ? parseDistribution(text) : null;
+  const p = draftProblems(draft);
+  const editorOk = !p.empty && !p.bad && p.sumOk;
+
+  const switchTab = (v) => {
+    if (v === tab) return;
+    if (v === 'text') setText(JSON.stringify(rawFromDraft(draft, lang), null, 2));
+    else if (r?.ok) setDraft(draftFromRaw(JSON.parse(text), lang));
+    setTab(v);
+  };
+  const apply = () => {
+    onApply(tab === 'editor' ? JSON.stringify(rawFromDraft(draft, lang), null, 2) : text);
+    onClose();
+  };
   return (
     <Modal title={`${t('syllabus')} · ${course.name}`} onClose={onClose} wide
       footer={<>
         <button type="button" className="btn btn-secondary" onClick={onClose}>{t('cancel')}</button>
-        <button type="button" className="btn btn-primary" disabled={!r?.ok} onClick={() => { onApply(text); onClose(); }}>
+        <button type="button" className="btn btn-primary" disabled={tab === 'editor' ? !editorOk : !r?.ok} onClick={apply}>
           {t('applyDistribution')}
         </button>
       </>}>
-      <p className="muted">{t('syllabusHint')}</p>
-      <textarea className="code-area" rows={14} dir="ltr" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)}
-        aria-label={t('syllabusTitle')} placeholder='{ "components": [ ... ] }' />
-      <DistStatus text={text} />
+      <div className="syllabus-tabs">
+        <Segmented label={t('syllabusTitle')} value={tab} onChange={switchTab}
+          options={[{ value: 'editor', label: t('distEditor') }, { value: 'text', label: t('distPaste') }]} />
+      </div>
+      {tab === 'editor' ? (
+        <DistEditor draft={draft} onChange={setDraft} />
+      ) : (
+        <>
+          <p className="muted">{t('syllabusHint')}</p>
+          <textarea className="code-area" rows={14} dir="ltr" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)}
+            aria-label={t('syllabusTitle')} placeholder='{ "components": [ ... ] }' />
+          <DistStatus text={text} />
+        </>
+      )}
     </Modal>
   );
 }

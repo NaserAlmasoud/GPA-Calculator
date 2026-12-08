@@ -9,11 +9,15 @@
 //     { "id": "exam1", "name": {"en": "Exam I", "ar": "الاختبار الأول"}, "max": 75 },
 //     { "id": "quizzes", "name": "Quizzes", "max": 15,
 //       "items": { "count": 5, "addable": false, "combine": "points" | "average",
-//                  "drop": 1, "best": 4, "defaultMax": 10 },
+//                  "drop": 1, "best": 4, "defaultMax": 10,
+//                  "maxes": [10, 10, 20] },          optional: one max per part (sets count)
 //       "adjust": { "type": "shift" | "scale", "inputs": {"m1": "...", ...},
 //                   "target": "formula", "range": 1.5, "of": "avg" } }
 //   ],
-//   "letter": { "mode": "curve" }  or  { "mode": "fixed", "cutoffs": {"A+": 95, ...} }
+//   "letter": { "mode": "curve" }  or  { "mode": "fixed", "cutoffs": {"A+": 95, ...} },
+//   "pastTerms": [                   optional: earlier terms' cutoffs, the student picks the closest
+//     { "term": "251", "average": 71.4, "cutoffs": {"A+": 93, "A": 88, ...} }
+//   ]
 // }
 
 import { compile, variablesOf } from './expr.js';
@@ -62,8 +66,11 @@ export function parseDistribution(text) {
 
     if (c.items) {
       const it = c.items === true ? {} : c.items;
-      const count = isNum(it.count) && it.count > 0 ? Math.floor(it.count) : null;
+      const maxes = Array.isArray(it.maxes) && it.maxes.length && it.maxes.every((m) => isNum(m) && m > 0) ? it.maxes : null;
+      if (Array.isArray(it.maxes) && !maxes) return fail(`${where}: "items.maxes" must be positive numbers`);
+      const count = maxes ? maxes.length : isNum(it.count) && it.count > 0 ? Math.floor(it.count) : null;
       comp.items = {
+        maxes,
         count,
         addable: it.addable ?? count === null,
         combine: it.combine === 'average' ? 'average' : 'points',
@@ -106,6 +113,17 @@ export function parseDistribution(text) {
     letter = { mode: 'fixed', cutoffs };
   }
 
+  const pastTerms = [];
+  if (Array.isArray(raw.pastTerms)) {
+    for (const p of raw.pastTerms) {
+      if (!p || typeof p !== 'object' || !p.cutoffs) continue;
+      const cutoffs = {};
+      for (const l of LETTERS) if (isNum(p.cutoffs[l])) cutoffs[l] = p.cutoffs[l];
+      if (!Object.keys(cutoffs).length) continue;
+      pastTerms.push({ term: String(p.term ?? ''), average: isNum(p.average) ? p.average : null, cutoffs });
+    }
+  }
+
   return {
     ok: true,
     dist: {
@@ -114,6 +132,7 @@ export function parseDistribution(text) {
       total,
       components,
       letter,
+      pastTerms,
     },
     warning: Math.abs(sum - total) > 1e-9 ? `Components add up to ${sum}, but total is ${total}` : null,
   };
