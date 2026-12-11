@@ -65,3 +65,16 @@ test('past terms: parsed and closest average picked', () => {
   assert.equal(closestPastTerm(r.dist.pastTerms, '60'), 0);
   assert.equal(closestPastTerm(r.dist.pastTerms, ''), -1);
 });
+
+test('sections edited on the course page keep scores', async () => {
+  const { editDistribution } = await import('../src/store.js');
+  const c = newCourse({ name: 'X', credits: '3' });
+  editDistribution(c, (raw) => { raw.components.push({ id: 'mid', name: 'Midterm', max: 40 }, { id: 'fin', name: 'Final', max: 60 }); });
+  assert.equal(c.dist.total, 100);
+  c.scores = { mid: '30', fin: '50' };
+  editDistribution(c, (raw) => { raw.components[0].max = 30; raw.components.push({ id: 'q', name: 'Quizzes', max: 10, items: { addable: true } }); });
+  assert.deepEqual(c.dist.components.map((x) => x.max), [30, 60, 10]);
+  assert.equal(c.scores.mid, '30');
+  editDistribution(c, (raw) => { raw.components = []; });
+  assert.equal(c.dist, null);
+});

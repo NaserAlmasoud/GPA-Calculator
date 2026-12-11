@@ -2,13 +2,33 @@ import { useState } from 'react';
 import { useI18n, fmt } from '../i18n.js';
 import { courseResult, courseLetter, neededFor, itemsFor, defaultCutoffs, toNum, closestPastTerm, itemsConfig, SCALE, MANUAL_LETTERS } from '../lib/grades.js';
 import { pastTermsFor, useCatalog } from '../lib/catalog.js';
-import { uid } from '../store.js';
-import { Icon, IconButton, NumInput, Segmented } from './ui.jsx';
+import { uid, editDistribution } from '../store.js';
+import { Confirm, Icon, IconButton, NumInput, Segmented } from './ui.jsx';
 
 export default function CourseView({ term, course, unit, onUnit, updateCourse, onSyllabus, onEdit, onDelete, onBack }) {
   const { t, lang } = useI18n();
   const result = courseResult(course);
   const letter = courseLetter(course, result);
+  const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(null);
+  const editDist = (fn) => updateCourse((c) => { editDistribution(c, fn); });
+  const total = course.dist?.total ?? 100;
+  const sum = course.dist ? course.dist.components.reduce((s, c) => s + c.max, 0) : 0;
+  const addSection = () => editDist((raw) => {
+    const used = raw.components.reduce((s, c) => s + (Number(c.max) || 0), 0);
+    raw.components.push({ id: `s${uid()}`, name: t('newSection'), max: raw.total - used > 0 ? raw.total - used : 10 });
+  });
+  const sectionEditor = (comp) => editing && (
+    <SectionEdit comp={comp} total={total} lang={lang} onRemove={() => setRemoving(comp)}
+      onChange={(patch) => editDist((raw) => {
+        const rc = raw.components.find((x) => (x.id || '') === comp.id) || raw.components[course.dist.components.indexOf(comp)];
+        if (!rc) return;
+        if (patch.name !== undefined) rc.name = rc.name && typeof rc.name === 'object' ? { ...rc.name, [lang]: patch.name } : patch.name;
+        if (patch.max !== undefined) rc.max = patch.max;
+        if (patch.type === 'single') delete rc.items;
+        if (patch.type === 'parts' && !rc.items) rc.items = { addable: true, combine: 'points' };
+      })} />
+  );
 
   return (
     <section className="view">
@@ -21,6 +41,11 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
           <span className="tag tag-pill">{t('credits', { n: course.credits || 0 })}</span>
           <IconButton icon="edit" label={t('editCourse')} onClick={onEdit} />
           <span className="spacer" />
+          {course.dist && (
+            <button type="button" className={`btn ${editing ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setEditing(!editing)}>
+              <Icon name="edit" />{editing ? t('doneEditing') : t('editSections')}
+            </button>
+          )}
           <button type="button" className="btn btn-secondary" onClick={onSyllabus}><Icon name="book" />{t('syllabus')}</button>
           <IconButton icon="trash" label={t('deleteCourse')} onClick={onDelete} />
         </div>
@@ -30,6 +55,7 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
         <div className="card empty">
           <h3>{t('noDistribution')}</h3>
           <p>{t('noDistributionHint')}</p>
+          <button type="button" className="btn btn-primary" onClick={() => { addSection(); setEditing(true); }}><Icon name="plus" />{t('addSection')}</button>
           <LetterBox course={course} letter={letter} updateCourse={updateCourse} />
         </div>
       ) : (
@@ -39,15 +65,62 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
             <LetterBox course={course} letter={letter} updateCourse={updateCourse} />
             <NeedBox course={course} result={result} updateCourse={updateCourse} />
           </div>
+          {editing && <SectionsTotal sum={sum} total={total} />}
           <div className="components">
             {course.dist.components.map((comp, i) => (
-              <ComponentRow key={comp.id} comp={comp} part={result.parts[i]} course={course} updateCourse={updateCourse} lang={lang} />
+              <ComponentRow key={comp.id} comp={comp} part={result.parts[i]} course={course} updateCourse={updateCourse} lang={lang} head={sectionEditor(comp)} />
             ))}
           </div>
+          {editing && (
+            <div className="sections-foot">
+              <button type="button" className="btn btn-secondary" onClick={addSection}><Icon name="plus" />{t('addSection')}</button>
+              <SectionsTotal sum={sum} total={total} />
+            </div>
+          )}
           <PastTerms course={course} updateCourse={updateCourse} />
         </>
       )}
+      {removing && (
+        <Confirm text={t('deleteSectionConfirm', { name: removing.name[lang] || removing.name.en })} onClose={() => setRemoving(null)}
+          onYes={() => editDist((raw) => { raw.components = raw.components.filter((x, i) => (x.id || `c${i + 1}`) !== removing.id); })} />
+      )}
     </section>
+  );
+}
+
+function SectionsTotal({ sum, total }) {
+  const { t } = useI18n();
+  const ok = Math.abs(sum - total) < 1e-9;
+  return (
+    <p className={`status-line sections-total ${ok ? 'success' : 'danger'}`}>
+      {t('distTotal', { sum: fmt(sum), total: fmt(total) })}{ok ? ' ✓' : ` — ${sum < total ? t('sumShort', { n: fmt(total - sum) }) : t('sumOver', { n: fmt(sum - total) })}`}
+    </p>
+  );
+}
+
+// Name, weight and type of one section, edited in place on the course page.
+function SectionEdit({ comp, total, lang, onChange, onRemove }) {
+  const { t } = useI18n();
+  const [name, setName] = useState(comp.name[lang] || comp.name.en);
+  const [max, setMax] = useState(String(comp.max));
+  const pct = toNum(max) !== null && total > 0 ? (toNum(max) / total) * 100 : null;
+  return (
+    <div className="section-edit">
+      <div className="form-row">
+        <label className="field grow">
+          <span>{t('sectionName')}</span>
+          <input value={name} dir="auto" onChange={(e) => { setName(e.target.value); onChange({ name: e.target.value }); }} />
+        </label>
+        <label className="field narrow">
+          <span>{t('sectionWeight')}{pct !== null && total !== 100 ? ` (${fmt(pct, 1)}%)` : ''}</span>
+          <NumInput value={max} aria-invalid={!(toNum(max) > 0) || undefined}
+            onChange={(v) => { setMax(v); if (toNum(v) > 0) onChange({ max: toNum(v) }); }} />
+        </label>
+        <IconButton icon="trash" label={t('deleteSection')} className="dist-del" onClick={onRemove} />
+      </div>
+      <Segmented label={t('sectionType')} value={comp.items ? 'parts' : 'single'} onChange={(type) => onChange({ type })}
+        options={[{ value: 'single', label: t('typeSingle') }, { value: 'parts', label: t('typeParts') }]} />
+    </div>
   );
 }
 
@@ -151,7 +224,7 @@ function NeedBox({ course, result, updateCourse }) {
   );
 }
 
-function ComponentRow({ comp, part, course, updateCourse, lang }) {
+function ComponentRow({ comp, part, course, updateCourse, lang, head }) {
   const { t } = useI18n();
   const name = comp.name[lang] || comp.name.en;
 
@@ -159,7 +232,8 @@ function ComponentRow({ comp, part, course, updateCourse, lang }) {
     const outOf = toNum(course.outOf?.[comp.id]);
     const converted = outOf !== null && outOf > 0 && Math.abs(outOf - comp.max) > 1e-9;
     return (
-      <div className="comp card">
+      <div className={`comp card ${head ? 'editing' : ''}`}>
+        {head}
         <label className="comp-head" htmlFor={`s-${comp.id}`}>
           <span className="comp-name">{name}</span>
           <span className="score" dir="ltr">
@@ -189,7 +263,8 @@ function ComponentRow({ comp, part, course, updateCourse, lang }) {
   const filtered = cfg.drop || cfg.best;
 
   return (
-    <div className="comp card">
+    <div className={`comp card ${head ? 'editing' : ''}`}>
+      {head}
       <div className="comp-head">
         <span className="comp-name">{name}</span>
         <span className="comp-value" dir="ltr">
