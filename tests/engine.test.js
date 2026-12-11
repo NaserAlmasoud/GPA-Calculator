@@ -144,3 +144,21 @@ test('best-of with some boxes still empty', () => {
   near(full.value, 8);               // best 3: 10, 9, 5
   assert.equal(full.complete, true);
 });
+
+test('score entered out of a different number is converted', () => {
+  const dist = parseDistribution(JSON.stringify({ components: [{ id: 'final', max: 25 }, { id: 'rest', max: 75 }] })).dist;
+  const r = courseResult({ dist, scores: { final: '78' }, outOf: { final: '100' }, items: {}, complete: {}, adjust: {} });
+  near(r.parts[0].value, 19.5);
+  const plain = courseResult({ dist, scores: { final: '20' }, items: {}, complete: {}, adjust: {} });
+  near(plain.parts[0].value, 20);
+});
+
+test('student overrides drop count and weighting', () => {
+  const dist = parseDistribution(JSON.stringify({ components: [
+    { id: 'q', max: 10, items: { maxes: [50, 20, 20], drop: 1, combine: 'points' } }] })).dist;
+  const items = { q: [{ score: '25', max: '50' }, { score: '20', max: '20' }, { score: '10', max: '20' }] };
+  const run = (extra) => courseResult({ dist, scores: {}, items, complete: {}, adjust: {}, ...extra }).parts[0].value;
+  near(run({}), 10 * (45 / 70));                                    // drop 1 (10/20), weighted: 45/70
+  near(run({ drop: { q: '0' } }), 10 * (55 / 90));                  // no drop, weighted
+  near(run({ drop: { q: '0' }, combine: { q: 'average' } }), 10 * ((0.5 + 1 + 0.5) / 3)); // equal weight
+});

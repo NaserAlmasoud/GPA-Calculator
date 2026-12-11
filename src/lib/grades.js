@@ -51,8 +51,19 @@ export function itemsFor(comp, course) {
 // Every box is a share of the component: entered boxes are earned, empty boxes are still open.
 // `closed` (the "All items entered" tick) counts empty boxes as 0.
 // best/drop keep the K highest boxes (by %), so K boxes make up the component.
-function combineItems(comp, items, closed) {
+// The student can override, per course, how many boxes are dropped and whether boxes are weighted by their max.
+export function itemsConfig(comp, course) {
   const cfg = comp.items;
+  const drop = toNum(course?.drop?.[comp.id]);
+  const combine = course?.combine?.[comp.id];
+  return {
+    ...cfg,
+    drop: drop !== null && drop >= 0 ? Math.floor(drop) : cfg.drop,
+    combine: combine === 'points' || combine === 'average' ? combine : cfg.combine,
+  };
+}
+
+function combineItems(comp, items, closed, cfg = comp.items) {
   const slots = items
     .map((it) => ({ s: toNum(it.score), m: toNum(it.max) }))
     .filter((x) => x.m !== null && x.m > 0);
@@ -71,9 +82,13 @@ function combineItems(comp, items, closed) {
     earned = (pool.reduce((t, x) => t + x.pct, 0) / k) * comp.max;
     gradedMax = (pool.length / k) * comp.max;
   } else {
-    const denom = (slots.reduce((t, x) => t + x.m, 0) / n) * k; // max points of the K boxes that count
+    // Max points of the K boxes that count: the kept boxes, plus (while some are empty) the empty boxes' average max.
+    const keptMax = pool.reduce((t, x) => t + x.m, 0);
+    const empty = slots.filter((x) => x.s === null && !closed);
+    const emptyAvg = empty.length ? empty.reduce((t, x) => t + x.m, 0) / empty.length : 0;
+    const denom = keptMax + Math.max(0, k - pool.length) * emptyAvg;
     earned = (pool.reduce((t, x) => t + x.s, 0) / denom) * comp.max;
-    gradedMax = Math.min((pool.reduce((t, x) => t + x.m, 0) / denom) * comp.max, comp.max);
+    gradedMax = Math.min((keptMax / denom) * comp.max, comp.max);
   }
   if (pool.length >= k) gradedMax = comp.max;
   return { earned: Math.min(earned, comp.max), gradedMax, used: pool.length, entered, slots: k };
@@ -116,12 +131,15 @@ export function componentResult(comp, course) {
   let gradedMax = 0;
   let itemInfo = null;
   if (comp.items) {
-    const c = combineItems(comp, itemsFor(comp, course), !!course.complete?.[comp.id]);
+    const c = combineItems(comp, itemsFor(comp, course), !!course.complete?.[comp.id], itemsConfig(comp, course));
     itemInfo = c;
     if (c && c.gradedMax > 0) { raw = c.earned; gradedMax = c.gradedMax; }
   } else {
+    // The score can be entered out of any number (e.g. 78 / 100 for a final worth 25): it is converted to the component's max.
     const n = toNum(course.scores?.[comp.id]);
-    if (n !== null) { raw = clamp(n, 0, comp.max); gradedMax = comp.max; }
+    const outOf = toNum(course.outOf?.[comp.id]);
+    const scale = outOf !== null && outOf > 0 ? comp.max / outOf : 1;
+    if (n !== null) { raw = clamp(n * scale, 0, comp.max); gradedMax = comp.max; }
   }
   const complete = raw !== null && gradedMax >= comp.max - 1e-9;
   let value = raw;

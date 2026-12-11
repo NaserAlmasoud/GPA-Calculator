@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n, fmt } from '../i18n.js';
-import { courseResult, courseLetter, neededFor, itemsFor, defaultCutoffs, toNum, closestPastTerm, SCALE, MANUAL_LETTERS } from '../lib/grades.js';
+import { courseResult, courseLetter, neededFor, itemsFor, defaultCutoffs, toNum, closestPastTerm, itemsConfig, SCALE, MANUAL_LETTERS } from '../lib/grades.js';
 import { pastTermsFor } from '../lib/catalog.js';
 import { uid } from '../store.js';
 import { Icon, IconButton, NumInput, Segmented } from './ui.jsx';
@@ -156,16 +156,23 @@ function ComponentRow({ comp, part, course, updateCourse, lang }) {
   const name = comp.name[lang] || comp.name.en;
 
   if (!comp.items) {
+    const outOf = toNum(course.outOf?.[comp.id]);
+    const converted = outOf !== null && outOf > 0 && Math.abs(outOf - comp.max) > 1e-9;
     return (
       <div className="comp card">
         <label className="comp-head" htmlFor={`s-${comp.id}`}>
           <span className="comp-name">{name}</span>
           <span className="score" dir="ltr">
-            <NumInput id={`s-${comp.id}`} value={course.scores?.[comp.id] ?? ''} max={comp.max}
+            <NumInput id={`s-${comp.id}`} value={course.scores?.[comp.id] ?? ''} max={toNum(course.outOf?.[comp.id]) || comp.max}
               onChange={(v) => updateCourse((c) => { c.scores = { ...c.scores, [comp.id]: v }; })} />
-            <span className="faint">/ {fmt(comp.max)}</span>
+            <span className="faint">/</span>
+            <NumInput className="item-max" aria-label={t('outOf', { name })} value={course.outOf?.[comp.id] ?? ''} placeholder={fmt(comp.max)}
+              onChange={(v) => updateCourse((c) => { c.outOf = { ...c.outOf, [comp.id]: v }; })} />
           </span>
         </label>
+        {converted && part.graded && (
+          <p className="faint converted" dir="ltr">= <b>{fmt(part.raw)}</b> / {fmt(comp.max)}</p>
+        )}
         {comp.adjust && <AdjustBox comp={comp} part={part} course={course} updateCourse={updateCourse} lang={lang} />}
       </div>
     );
@@ -178,7 +185,8 @@ function ComponentRow({ comp, part, course, updateCourse, lang }) {
     c.items = { ...c.items, [comp.id]: list };
   });
   const lastMax = items.length ? items[items.length - 1].max : String(comp.items.defaultMax);
-  const filtered = comp.items.drop || comp.items.best;
+  const cfg = itemsConfig(comp, course);
+  const filtered = cfg.drop || cfg.best;
 
   return (
     <div className="comp card">
@@ -219,6 +227,18 @@ function ComponentRow({ comp, part, course, updateCourse, lang }) {
           <span className="faint">{t('itemsSoFar', { pct: iso(`${fmt((part.raw / part.gradedMax) * 100, 1)}%`), open: iso(fmt(comp.max - part.gradedMax)) })}</span>
         )}
         {filtered && part.itemInfo && part.complete && <span className="faint">{t('itemsUsed', { used: part.itemInfo.used, entered: part.itemInfo.entered })}</span>}
+      </div>
+      <div className="comp-opts">
+        <label className="field-inline">
+          <span>{t('dropWorst')}</span>
+          <NumInput value={course.drop?.[comp.id] ?? ''} placeholder={String(comp.items.drop || 0)} max={Math.max(items.length - 1, 0)}
+            onChange={(v) => updateCourse((c) => { c.drop = { ...c.drop, [comp.id]: v }; })} />
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={cfg.combine === 'points'}
+            onChange={(e) => updateCourse((c) => { c.combine = { ...c.combine, [comp.id]: e.target.checked ? 'points' : 'average' }; })} />
+          {t('weighted')}
+        </label>
       </div>
       {comp.adjust && <AdjustBox comp={comp} part={part} course={course} updateCourse={updateCourse} lang={lang} />}
     </div>

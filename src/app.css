@@ -263,3 +263,8 @@ input[readonly] { color: var(--ink-muted); border-style: dashed; }
 .past-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .past-cuts { display: flex; flex-wrap: wrap; gap: 4px var(--space-3); margin-top: var(--space-2); font-size: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .past-cuts b { color: var(--ink); }
+
+.comp-opts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px dashed var(--border-hairline); }
+.comp-opts .field-inline input { max-inline-size: 64px; }
+.converted { margin: var(--space-1) 0 0; text-align: end; font-size: 14px; }
+.score .item-max { inline-size: 64px; background: transparent; border-color: var(--border-hairline); color: var(--ink-muted); }
