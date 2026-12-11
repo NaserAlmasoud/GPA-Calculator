@@ -4,7 +4,7 @@ import { parseDistribution } from '../lib/distribution.js';
 import { graduationNeeded, toNum } from '../lib/grades.js';
 import { Icon, Modal, NumInput, Segmented } from './ui.jsx';
 import { parseBackup } from '../store.js';
-import { searchCatalog } from '../lib/catalog.js';
+import { searchCatalog, useCatalog } from '../lib/catalog.js';
 import DistEditor, { draftFromRaw, rawFromDraft, draftProblems } from './DistEditor.jsx';
 
 function DistStatus({ text }) {
@@ -97,7 +97,8 @@ export function CourseModal({ title, initial = { name: '', credits: '' }, submit
   const [tried, setTried] = useState(false);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(null);
-  const results = withCatalog && !picked ? searchCatalog(query) : [];
+  const catalog = useCatalog();
+  const results = withCatalog && !picked ? searchCatalog(catalog, query) : [];
   const pick = (c) => { setPicked(c); setName(c.name); if (c.credits != null) setCredits(String(c.credits)); setQuery(''); };
   const creditsOk = toNum(credits) !== null && toNum(credits) >= 0 && toNum(credits) <= 30;
   const submit = (e) => {
@@ -122,13 +123,13 @@ export function CourseModal({ title, initial = { name: '', credits: '' }, submit
             {query.trim() && (results.length ? (
               <div className="catalog-results">
                 {results.map((c) => (
-                  <button type="button" key={c.file} className="catalog-item" onClick={() => pick(c)}>
-                    <b dir="ltr">{c.name}</b>
+                  <button type="button" key={c.key} className="catalog-item" onClick={() => pick(c)}>
+                    <b dir="ltr">{c.name}</b>{c.title && <span dir="auto">{c.title}</span>}
                     <span className="faint">{c.term && `${t('termShort')} ${c.term}`}{c.credits != null && ` · ${t('credits', { n: c.credits })}`}{c.dist.pastTerms.length ? ` · ${t('hasPastTerms')}` : ''}</span>
                   </button>
                 ))}
               </div>
-            ) : <span className="faint">{t('readyNone')}</span>)}
+            ) : <span className="faint">{catalog.length ? t('readyNone') : t('readyEmpty')}</span>)}
           </div>
         ))}
         <div className="form-row">

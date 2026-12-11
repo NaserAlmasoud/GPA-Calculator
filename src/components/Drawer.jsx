@@ -2,7 +2,7 @@ import { useI18n, fmtGpa } from '../i18n.js';
 import { termSummary } from '../lib/grades.js';
 import { Icon } from './ui.jsx';
 
-export default function Drawer({ terms, activeId, cumulative, onHome, onSelect, onAddTerm, settings, onToggleLang, onCycleTheme, onOpenGrad, onOpenBackup }) {
+export default function Drawer({ terms, activeId, cumulative, onHome, onSelect, onAddTerm, settings, onToggleLang, onCycleTheme, onOpenGrad, onOpenBackup, account, universityName, onOpenAccount, onOpenUniversity, onOpenAdmin }) {
   const { t } = useI18n();
   const themeLabel = { system: t('themeSystem'), light: t('themeLight'), dark: t('themeDark') }[settings.theme];
   return (
@@ -36,6 +36,19 @@ export default function Drawer({ terms, activeId, cumulative, onHome, onSelect, 
 
       <div className="drawer-tools">
         <button type="button" className="btn btn-ghost tool" onClick={onOpenGrad}><Icon name="cap" />{t('graduation')}</button>
+        {account.enabled && (
+          <button type="button" className="btn btn-ghost tool" onClick={onOpenAccount}>
+            <Icon name="user" />
+            <span className="tool-label">{account.user ? t('account') : t('signInShort')}</span>
+            {account.user && <span className={`sync-dot ${account.status}`} title={t(`sync_${account.status}`)} />}
+          </button>
+        )}
+        {account.enabled && (
+          <button type="button" className="btn btn-ghost tool" onClick={onOpenUniversity}>
+            <Icon name="cap" />{t('university')}: <span dir="ltr">{universityName || '—'}</span>
+          </button>
+        )}
+        {account.admin && <button type="button" className="btn btn-ghost tool" onClick={onOpenAdmin}><Icon name="edit" />{t('admin')}</button>}
         <button type="button" className="btn btn-ghost tool" onClick={onOpenBackup}><Icon name="save" />{t('backup')}</button>
         <button type="button" className="btn btn-ghost tool" onClick={onToggleLang}>
           <Icon name="globe" /><span lang={settings.lang === 'ar' ? 'en' : 'ar'}>{t('language')}</span>

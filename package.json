@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "seed": "node scripts/seed.mjs",
+    "build:mock": "VITE_CLOUD_MOCK=1 vite build --outDir dist-mock"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.45.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

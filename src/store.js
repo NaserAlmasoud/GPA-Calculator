@@ -9,7 +9,10 @@ function initialState() {
   const ar = typeof navigator !== 'undefined' && /^ar\b/i.test(navigator.language || '');
   return {
     version: 1,
+    savedAt: 0,
     settings: {
+      accountId: '',
+      universityId: '',
       lang: ar ? 'ar' : 'en',
       theme: 'system',
       unit: 'points',
@@ -137,16 +140,20 @@ export function useAppStore() {
     storage.save(state);
   }, [state]);
 
-  // update(draft => { ...mutate... })
+  // update(draft => { ...mutate... }); savedAt tells which copy is newer when syncing devices
   const update = useCallback((fn) => {
     setState((prev) => {
       const draft = structuredClone(prev);
       fn(draft);
+      draft.savedAt = Date.now();
       return draft;
     });
   }, []);
 
-  return [state, update];
+  // Replace everything (data from the account or a backup), without marking it as a new change.
+  const replace = useCallback((next) => setState(normalizeState(next)), []);
+
+  return [state, update, replace];
 }
 
 export function findCourse(state, termId, courseId) {
@@ -156,8 +163,9 @@ export function findCourse(state, termId, courseId) {
 
 // ---- hash routing: #t-<termId> and #t-<termId>-c-<courseId> (plain #name so it works on any host) ----
 function parseHash() {
+  if (window.location.hash === '#admin') return { page: 'admin', termId: null, courseId: null };
   const m = window.location.hash.match(/^#t-([a-z0-9]+)(?:-c-([a-z0-9]+))?$/i);
-  return { termId: m ? m[1] : null, courseId: m ? m[2] || null : null };
+  return { page: null, termId: m ? m[1] : null, courseId: m ? m[2] || null : null };
 }
 
 export function useRoute() {

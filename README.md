@@ -13,6 +13,7 @@ A static, bilingual (English / Arabic) GPA calculator built with React + Vite on
 - Letter grade from your own cutoffs, or picked by hand
 - "What do I need?" for a target in each course, and a graduation calculator for a target CGPA
 - Light / dark theme, Arabic RTL, and data saved in the browser
+- Optional accounts (Supabase): sync between phone and computer, ready-made courses per university, and an admin page
 
 ## Run
 
@@ -94,3 +95,24 @@ Manrope and Source Serif 4 are under the SIL Open Font License. Thmanyah is free
 ## Ready-made courses
 
 Every file in `syllabi/` is bundled into the site and shows up in the **Add course** search. Name files `<COURSE>-<TERM>.json` (for example `MATH208-261.json`), and set `course` and `credits` in the file. Add `pastTerms` to a file to offer previous terms' cutoffs for that course; courses added earlier pick them up from the catalog automatically. Push to `main` and the site redeploys.
+
+## Accounts and database (Supabase)
+
+Without Supabase the site works on its own: data stays in the browser and ready-made courses come from `syllabi/`. To turn on accounts, sync, universities and the admin page:
+
+1. Create a project at [supabase.com](https://supabase.com) (or reuse an existing one: every table is prefixed `gpa_`).
+2. In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/seed.sql`](supabase/seed.sql) (adds KFUPM and the courses in `syllabi/`). Both are safe to re-run; regenerate the seed with `npm run seed`.
+3. **Authentication → Sign In / Providers → Email**: turn off **Confirm email** so students can use the site right after signing up (or keep it on and they confirm by email first).
+4. **Authentication → URL Configuration**: Site URL `https://naseralmasoud.github.io/GPA-Calculator/`, Redirect URLs `https://naseralmasoud.github.io/GPA-Calculator/**`.
+5. **Project Settings → API**: copy **Project URL** and the **anon public key** into [`src/config.js`](src/config.js), then push to `main`.
+6. Sign up on the site, then make yourself an admin in SQL Editor:
+   ```sql
+   update public.gpa_profiles set is_admin = true
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+
+The anon key is safe to publish; Row Level Security in `schema.sql` lets students read and write only their own data, lets everyone read universities and courses, and lets only admins change them.
+
+How sync works: each change is saved on the device and, a moment later, to the account. Opening the site (or coming back to the tab) loads newer data from the account. If a device already holds other data when you sign in, you choose which copy to keep.
+
+To test accounts locally without Supabase: `npm run build:mock` builds `dist-mock/index.html` with an in-browser stand-in server (the first account created there is an admin).

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useI18n, fmt } from '../i18n.js';
 import { courseResult, courseLetter, neededFor, itemsFor, defaultCutoffs, toNum, closestPastTerm, itemsConfig, SCALE, MANUAL_LETTERS } from '../lib/grades.js';
-import { pastTermsFor } from '../lib/catalog.js';
+import { pastTermsFor, useCatalog } from '../lib/catalog.js';
 import { uid } from '../store.js';
 import { Icon, IconButton, NumInput, Segmented } from './ui.jsx';
 
@@ -286,7 +286,7 @@ const CUT_LETTERS = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D'];
 
 function PastTerms({ course, updateCourse }) {
   const { t } = useI18n();
-  const terms = pastTermsFor(course);
+  const terms = pastTermsFor(useCatalog(), course);
   if (!terms.length) return null;
   const closest = closestPastTerm(terms, course.classAverage);
   const use = (p) => updateCourse((c) => {

@@ -2,6 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { I18n, makeT } from './i18n.js';
 import { useAppStore, useRoute, go, newTerm, newCourse, applyDistribution, exportBackup } from './store.js';
 import { cumulativeSummary } from './lib/grades.js';
+import { CatalogContext } from './lib/catalog.js';
+import { useCloud } from './useCloud.js';
+import AdminView from './components/AdminView.jsx';
+import { AccountModal, NewPasswordModal, ConflictModal, UniversityModal } from './components/Account.jsx';
 import Drawer from './components/Drawer.jsx';
 import TermView from './components/TermView.jsx';
 import HomeView from './components/HomeView.jsx';
@@ -22,7 +26,8 @@ function useWide() {
 }
 
 export default function App() {
-  const [state, update] = useAppStore();
+  const [state, update, replace] = useAppStore();
+  const account = useCloud(state, update, replace);
   const route = useRoute();
   const wide = useWide();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -49,7 +54,7 @@ export default function App() {
   if (!state) return null;
 
   const terms = state.terms;
-  const activeTerm = terms.find((x) => x.id === route.termId) || null;
+  const activeTerm = route.page ? null : terms.find((x) => x.id === route.termId) || null;
   const course = activeTerm && route.courseId ? activeTerm.courses.find((c) => c.id === route.courseId) : null;
   const cumulative = cumulativeSummary(terms);
   const drawerVisible = wide ? state.settings.drawerOpen : mobileOpen;
@@ -87,11 +92,18 @@ export default function App() {
       onToggleLang={() => update((s) => { s.settings.lang = s.settings.lang === 'ar' ? 'en' : 'ar'; })}
       onCycleTheme={() => update((s) => { s.settings.theme = { system: 'light', light: 'dark', dark: 'system' }[s.settings.theme] || 'system'; })}
       onOpenGrad={() => { setModal({ type: 'grad' }); if (!wide) setMobileOpen(false); }}
-      onOpenBackup={() => { setModal({ type: 'backup' }); if (!wide) setMobileOpen(false); }} />
+      onOpenBackup={() => { setModal({ type: 'backup' }); if (!wide) setMobileOpen(false); }}
+      account={account}
+      universityName={(() => { const u = account.universities.find((x) => x.id === state.settings.universityId); return u ? u.code : ''; })()}
+      onOpenAccount={() => { setModal({ type: 'account' }); if (!wide) setMobileOpen(false); }}
+      onOpenUniversity={() => { setModal({ type: 'university' }); if (!wide) setMobileOpen(false); }}
+      onOpenAdmin={() => { window.location.hash = 'admin'; if (!wide) setMobileOpen(false); }} />
   );
 
   let main;
-  if (!activeTerm) {
+  if (route.page === 'admin') {
+    main = <AdminView account={account} onBack={goHome} />;
+  } else if (!activeTerm) {
     main = (
       <HomeView terms={terms} cumulative={cumulative}
         onOpenTerm={selectTerm}
@@ -123,6 +135,7 @@ export default function App() {
 
   return (
     <I18n.Provider value={i18n}>
+      <CatalogContext.Provider value={account.catalog}>
       <div className="app">
         <header className="topbar">
           <button type="button" className="brand" onClick={goHome}>{t('appName')}</button>
@@ -178,7 +191,15 @@ export default function App() {
           <GraduationModal grad={state.settings.grad} cumulative={cumulative} onClose={closeModal}
             onChange={(g) => update((s) => { s.settings.grad = g; })} />
         )}
+        {modal?.type === 'account' && <AccountModal account={account} onClose={closeModal} />}
+        {modal?.type === 'university' && (
+          <UniversityModal universities={account.universities} value={state.settings.universityId} lang={lang} onClose={closeModal}
+            onPick={(id) => update((s) => { s.settings.universityId = id; })} />
+        )}
+        {account.recovery && <NewPasswordModal onClose={() => account.setRecovery(false)} />}
+        {account.conflict && <ConflictModal remote={account.conflict.remote} local={state} onChoose={account.resolveConflict} />}
       </div>
+      </CatalogContext.Provider>
     </I18n.Provider>
   );
 }
