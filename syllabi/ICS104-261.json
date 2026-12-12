@@ -1,0 +1,83 @@
+{
+  "course": "ICS 104",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "labtests",
+      "name": {
+        "en": "Lab Tests",
+        "ar": "اختبارات المعمل"
+      },
+      "max": 12,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "labwork",
+      "name": {
+        "en": "Lab Work",
+        "ar": "أعمال المعمل"
+      },
+      "max": 3,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "assignments",
+      "name": {
+        "en": "Assignments",
+        "ar": "التكاليف"
+      },
+      "max": 5,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes",
+        "ar": "الاختبارات القصيرة"
+      },
+      "max": 10,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 30
+    },
+    {
+      "id": "finalprog",
+      "name": {
+        "en": "Final Programming Exam",
+        "ar": "الاختبار البرمجي النهائي"
+      },
+      "max": 15
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 25
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

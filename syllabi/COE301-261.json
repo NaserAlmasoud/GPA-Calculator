@@ -1,0 +1,90 @@
+{
+  "course": "COE 301",
+  "credits": 4,
+  "total": 100,
+  "components": [
+    {
+      "id": "assignments",
+      "name": {
+        "en": "Assignments",
+        "ar": "التكاليف"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "classwork",
+      "name": {
+        "en": "Class Work",
+        "ar": "أعمال الفصل"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "labatt",
+      "name": {
+        "en": "Lab Attendance",
+        "ar": "حضور المعمل"
+      },
+      "max": 2
+    },
+    {
+      "id": "labwork",
+      "name": {
+        "en": "Lab Work / Assignments",
+        "ar": "أعمال وتكاليف المعمل"
+      },
+      "max": 6,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "labquizzes",
+      "name": {
+        "en": "Lab Quizzes",
+        "ar": "اختبارات المعمل القصيرة"
+      },
+      "max": 7,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "project",
+      "name": {
+        "en": "Project",
+        "ar": "المشروع"
+      },
+      "max": 15
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 25
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 25
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

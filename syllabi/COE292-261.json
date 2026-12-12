@@ -1,0 +1,67 @@
+{
+  "course": "COE 292",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes",
+        "ar": "الاختبارات القصيرة"
+      },
+      "max": 15,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "assignments",
+      "name": {
+        "en": "Assignments",
+        "ar": "التكاليف"
+      },
+      "max": 10,
+      "items": {
+        "count": 2,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "project",
+      "name": {
+        "en": "Project",
+        "ar": "المشروع"
+      },
+      "max": 15
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 27
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 30
+    },
+    {
+      "id": "attendance",
+      "name": {
+        "en": "Attendance",
+        "ar": "الحضور"
+      },
+      "max": 3
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

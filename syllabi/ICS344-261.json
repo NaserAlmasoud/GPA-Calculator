@@ -1,0 +1,58 @@
+{
+  "course": "ICS 344",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "project",
+      "name": {
+        "en": "Project (report & presentation)",
+        "ar": "المشروع (تقرير وعرض)"
+      },
+      "max": 20
+    },
+    {
+      "id": "assignments",
+      "name": {
+        "en": "Assignments",
+        "ar": "التكاليف"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes",
+        "ar": "الاختبارات القصيرة"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 25
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 35
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

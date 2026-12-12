@@ -1,5 +1,6 @@
 {
   "course": "SWE 363",
+  "credits": 3,
   "total": 100,
   "components": [
     {

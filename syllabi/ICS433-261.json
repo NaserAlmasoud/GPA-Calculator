@@ -1,0 +1,84 @@
+{
+  "course": "ICS 433",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "labind",
+      "name": {
+        "en": "Lab: Individual Assignments",
+        "ar": "المعمل: تكاليف فردية"
+      },
+      "max": 5,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "labgroup",
+      "name": {
+        "en": "Lab: Group Assignments",
+        "ar": "المعمل: تكاليف جماعية"
+      },
+      "max": 3,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "labproject",
+      "name": {
+        "en": "Lab Project",
+        "ar": "مشروع المعمل"
+      },
+      "max": 7
+    },
+    {
+      "id": "homework",
+      "name": {
+        "en": "Homework",
+        "ar": "الواجبات"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes (best 3 of 4)",
+        "ar": "الاختبارات القصيرة (أفضل 3 من 4)"
+      },
+      "max": 15,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average",
+        "best": 3
+      }
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 25
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 35
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

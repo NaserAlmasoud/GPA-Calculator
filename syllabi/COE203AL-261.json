@@ -1,0 +1,61 @@
+{
+  "course": "COE 203 (Active Learning)",
+  "credits": 1,
+  "total": 100,
+  "components": [
+    {
+      "id": "experiments",
+      "name": {
+        "en": "Lab Experiments",
+        "ar": "التجارب المعملية"
+      },
+      "max": 72,
+      "items": {
+        "count": 12,
+        "addable": false,
+        "combine": "points",
+        "defaultMax": 100
+      }
+    },
+    {
+      "id": "project",
+      "name": {
+        "en": "Mini-Project",
+        "ar": "المشروع المصغر"
+      },
+      "max": 12,
+      "items": {
+        "count": 1,
+        "addable": false,
+        "defaultMax": 200
+      }
+    },
+    {
+      "id": "quiz1",
+      "name": {
+        "en": "Lab Quiz 1",
+        "ar": "اختبار المعمل 1"
+      },
+      "max": 5
+    },
+    {
+      "id": "quiz2",
+      "name": {
+        "en": "Lab Quiz 2",
+        "ar": "اختبار المعمل 2"
+      },
+      "max": 5
+    },
+    {
+      "id": "finalquiz",
+      "name": {
+        "en": "Final Lab Quiz",
+        "ar": "اختبار المعمل النهائي"
+      },
+      "max": 6
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "course": "PHYS 101",
+  "credits": 4,
+  "total": 400,
+  "components": [
+    {
+      "id": "classwork",
+      "name": {
+        "en": "Class Work (quizzes)",
+        "ar": "أعمال الفصل (اختبارات قصيرة)"
+      },
+      "max": 50,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "lab",
+      "name": {
+        "en": "Lab Work (reports)",
+        "ar": "أعمال المعمل (تقارير)"
+      },
+      "max": 50,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "major1",
+      "name": {
+        "en": "First Major Exam",
+        "ar": "الاختبار الفصلي الأول"
+      },
+      "max": 100
+    },
+    {
+      "id": "major2",
+      "name": {
+        "en": "Second Major Exam",
+        "ar": "الاختبار الفصلي الثاني"
+      },
+      "max": 100
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 100
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

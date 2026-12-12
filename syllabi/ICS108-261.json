@@ -1,0 +1,66 @@
+{
+  "course": "ICS 108",
+  "credits": 4,
+  "total": 100,
+  "components": [
+    {
+      "id": "attendance",
+      "name": {
+        "en": "Attendance",
+        "ar": "الحضور"
+      },
+      "max": 5
+    },
+    {
+      "id": "lab",
+      "name": {
+        "en": "Lab Work",
+        "ar": "أعمال المعمل"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "project",
+      "name": {
+        "en": "Project",
+        "ar": "المشروع"
+      },
+      "max": 10
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes",
+        "ar": "الاختبارات القصيرة"
+      },
+      "max": 15,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 30
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam (Programming + MCQ)",
+        "ar": "الاختبار النهائي (برمجي + اختيارات)"
+      },
+      "max": 30
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

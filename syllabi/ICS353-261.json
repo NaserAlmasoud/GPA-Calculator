@@ -1,0 +1,60 @@
+{
+  "course": "ICS 353",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes",
+        "ar": "الاختبارات القصيرة"
+      },
+      "max": 20,
+      "items": {
+        "count": 5,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "homework",
+      "name": {
+        "en": "Homework",
+        "ar": "الواجبات"
+      },
+      "max": 15,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 30
+    },
+    {
+      "id": "prefinal",
+      "name": {
+        "en": "Pre-final Exam",
+        "ar": "اختبار ما قبل النهائي"
+      },
+      "max": 15
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 20
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

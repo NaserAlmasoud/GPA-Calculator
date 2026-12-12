@@ -1,0 +1,58 @@
+{
+  "course": "COE 202 (Active Learning)",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes & Activities",
+        "ar": "الاختبارات القصيرة والأنشطة"
+      },
+      "max": 44,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "assignments",
+      "name": {
+        "en": "Assignments",
+        "ar": "الواجبات"
+      },
+      "max": 6,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "exam1",
+      "name": {
+        "en": "Exam I",
+        "ar": "الاختبار الأول"
+      },
+      "max": 15
+    },
+    {
+      "id": "exam2",
+      "name": {
+        "en": "Exam II",
+        "ar": "الاختبار الثاني"
+      },
+      "max": 15
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 20
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

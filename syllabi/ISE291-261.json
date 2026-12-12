@@ -1,5 +1,6 @@
 {
   "course": "ISE 291",
+  "credits": 3,
   "total": 100,
   "components": [
     {

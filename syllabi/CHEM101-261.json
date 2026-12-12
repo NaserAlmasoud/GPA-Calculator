@@ -1,0 +1,80 @@
+{
+  "course": "CHEM 101",
+  "credits": 4,
+  "total": 400,
+  "components": [
+    {
+      "id": "major1",
+      "name": {
+        "en": "First Major",
+        "ar": "الاختبار الفصلي الأول"
+      },
+      "max": 60
+    },
+    {
+      "id": "major2",
+      "name": {
+        "en": "Second Major",
+        "ar": "الاختبار الفصلي الثاني"
+      },
+      "max": 60
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 100
+    },
+    {
+      "id": "lab",
+      "name": {
+        "en": "Laboratory Work",
+        "ar": "أعمال المختبر"
+      },
+      "max": 100,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes (lowest dropped)",
+        "ar": "الاختبارات القصيرة (تُحذف الأقل)"
+      },
+      "max": 60,
+      "items": {
+        "addable": true,
+        "combine": "points",
+        "drop": 1
+      }
+    },
+    {
+      "id": "homework",
+      "name": {
+        "en": "Homework (lowest dropped)",
+        "ar": "الواجبات (تُحذف الأقل)"
+      },
+      "max": 10,
+      "items": {
+        "addable": true,
+        "combine": "points",
+        "drop": 1
+      }
+    },
+    {
+      "id": "attendance",
+      "name": {
+        "en": "Attendance",
+        "ar": "الحضور"
+      },
+      "max": 10
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

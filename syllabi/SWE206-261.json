@@ -1,0 +1,80 @@
+{
+  "course": "SWE 206",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "assignments",
+      "name": {
+        "en": "Assignments",
+        "ar": "التكاليف"
+      },
+      "max": 8,
+      "items": {
+        "addable": true,
+        "combine": "points"
+      }
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes",
+        "ar": "الاختبارات القصيرة"
+      },
+      "max": 12,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "labwork",
+      "name": {
+        "en": "Lab Work (Labs 1–8)",
+        "ar": "أعمال المعمل (1–8)"
+      },
+      "max": 8,
+      "items": {
+        "count": 8,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "labproject",
+      "name": {
+        "en": "Lab Project",
+        "ar": "مشروع المعمل"
+      },
+      "max": 12
+    },
+    {
+      "id": "peerreview",
+      "name": {
+        "en": "Project Peer Review",
+        "ar": "تقييم الزملاء للمشروع"
+      },
+      "max": 5
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 25
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 30
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

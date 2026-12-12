@@ -1,0 +1,69 @@
+{
+  "course": "ICS 410",
+  "credits": 3,
+  "total": 100,
+  "components": [
+    {
+      "id": "attendance",
+      "name": {
+        "en": "Attendance & Participation",
+        "ar": "الحضور والمشاركة"
+      },
+      "max": 5
+    },
+    {
+      "id": "quizzes",
+      "name": {
+        "en": "Quizzes (best 3 of 4)",
+        "ar": "الاختبارات القصيرة (أفضل 3 من 4)"
+      },
+      "max": 15,
+      "items": {
+        "count": 4,
+        "addable": false,
+        "combine": "average",
+        "best": 3
+      }
+    },
+    {
+      "id": "homework",
+      "name": {
+        "en": "Homework",
+        "ar": "الواجبات"
+      },
+      "max": 15,
+      "items": {
+        "count": 3,
+        "addable": false,
+        "combine": "average"
+      }
+    },
+    {
+      "id": "presentation",
+      "name": {
+        "en": "Presentation",
+        "ar": "العرض التقديمي"
+      },
+      "max": 10
+    },
+    {
+      "id": "midterm",
+      "name": {
+        "en": "Midterm Exam",
+        "ar": "الاختبار الفصلي"
+      },
+      "max": 25
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 30
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}

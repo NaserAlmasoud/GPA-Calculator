@@ -1,0 +1,63 @@
+{
+  "course": "MATH 101",
+  "credits": 4,
+  "total": 300,
+  "components": [
+    {
+      "id": "exam1",
+      "name": {
+        "en": "Exam I",
+        "ar": "الاختبار الأول"
+      },
+      "max": 70
+    },
+    {
+      "id": "exam2",
+      "name": {
+        "en": "Exam II",
+        "ar": "الاختبار الثاني"
+      },
+      "max": 70
+    },
+    {
+      "id": "final",
+      "name": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "max": 100
+    },
+    {
+      "id": "labmid",
+      "name": {
+        "en": "Recitation Lab: Midterm",
+        "ar": "معمل التمارين: الفصلي"
+      },
+      "max": 10
+    },
+    {
+      "id": "labfinal",
+      "name": {
+        "en": "Recitation Lab: Final",
+        "ar": "معمل التمارين: النهائي"
+      },
+      "max": 20
+    },
+    {
+      "id": "classwork",
+      "name": {
+        "en": "Class Work",
+        "ar": "أعمال الفصل"
+      },
+      "max": 30,
+      "items": {
+        "count": 5,
+        "addable": false,
+        "combine": "average"
+      }
+    }
+  ],
+  "letter": {
+    "mode": "curve"
+  }
+}
