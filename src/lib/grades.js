@@ -181,12 +181,21 @@ export function courseResult(course) {
   let gradedMax = 0;
   let secured = 0;
   let openMax = 0;
-  for (const p of parts) {
+  let bonusEarned = 0;
+  let bonusOpen = 0;
+  // Bonus sections add points but aren't part of the total: they never count as "remaining" or block completion.
+  dist.components.forEach((c, i) => {
+    const p = parts[i];
+    if (c.bonus) {
+      if (p.graded) { earned += p.value; secured += p.value; bonusEarned += p.value; }
+      bonusOpen += p.max - p.gradedMax;
+      return;
+    }
     if (p.graded) { earned += p.value; gradedMax += p.gradedMax; secured += p.value; }
     openMax += p.max - p.gradedMax;
-  }
+  });
   const total = dist.total;
-  const allDone = parts.every((p) => p.complete);
+  const allDone = parts.every((p, i) => dist.components[i].bonus || p.complete);
   return {
     parts,
     total,
@@ -194,7 +203,9 @@ export function courseResult(course) {
     gradedMax,
     secured,
     openMax,
-    maxPossible: Math.min(secured + openMax, total),
+    bonusEarned,
+    // no cap: bonus points can take the course above 100%
+    maxPossible: secured + openMax + bonusOpen,
     allDone,
     // performance on what has been graded so far, in %
     pctSoFar: gradedMax > 0 ? (earned / gradedMax) * 100 : null,

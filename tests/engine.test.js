@@ -162,3 +162,24 @@ test('student overrides drop count and weighting', () => {
   near(run({ drop: { q: '0' } }), 10 * (55 / 90));                  // no drop, weighted
   near(run({ drop: { q: '0' }, combine: { q: 'average' } }), 10 * ((0.5 + 1 + 0.5) / 3)); // equal weight
 });
+
+test('bonus sections add points outside the total, with no cap', () => {
+  const r0 = parseDistribution(JSON.stringify({ components: [{ id: 'mid', max: 40 }, { id: 'fin', max: 60 }, { id: 'b', max: 5, bonus: true }] }));
+  assert.ok(r0.ok);
+  assert.equal(r0.dist.total, 100);           // bonus max is not part of the total
+  assert.equal(r0.warning, null);
+  const dist = r0.dist;
+  const run = (scores) => courseResult({ dist, scores, items: {}, complete: {}, adjust: {} });
+  let r = run({ mid: '30' });
+  near(r.openMax, 60);                        // bonus is never "remaining"
+  near(r.maxPossible, 30 + 60 + 5);
+  assert.equal(r.allDone, false);
+  r = run({ mid: '38', fin: '60', b: '4' });
+  assert.equal(r.allDone, true);
+  near(r.bonusEarned, 4);
+  near(r.finalPct, 102);                      // above 100%, no cap
+  r = run({ mid: '38', fin: '60' });          // bonus not entered: course is still complete
+  assert.equal(r.allDone, true);
+  near(r.finalPct, 98);
+  assert.equal(parseDistribution(JSON.stringify({ components: [{ id: 'b', max: 5, bonus: true }] })).ok, false);
+});

@@ -78,3 +78,14 @@ test('sections edited on the course page keep scores', async () => {
   editDistribution(c, (raw) => { raw.components = []; });
   assert.equal(c.dist, null);
 });
+
+test('editor keeps the bonus flag and leaves bonus out of the total check', () => {
+  const d = draftFromRaw({ total: 100, components: [{ id: 'f', name: 'Final', max: 100 }, { id: 'b', name: 'Bonus', max: 3, bonus: true }] }, 'en');
+  assert.equal(d.sections[1].bonus, true);
+  const p = draftProblems(d);
+  assert.equal(p.sum, 100);
+  assert.ok(p.sumOk && !p.bad);
+  const raw = rawFromDraft(d, 'en');
+  assert.equal(raw.components[1].bonus, true);
+  assert.equal(raw.components[0].bonus, undefined);
+});

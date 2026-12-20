@@ -13,10 +13,13 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
   const [removing, setRemoving] = useState(null);
   const editDist = (fn) => updateCourse((c) => { editDistribution(c, fn); });
   const total = course.dist?.total ?? 100;
-  const sum = course.dist ? course.dist.components.reduce((s, c) => s + c.max, 0) : 0;
+  const sum = course.dist ? course.dist.components.reduce((s, c) => s + (c.bonus ? 0 : c.max), 0) : 0;
   const addSection = () => editDist((raw) => {
-    const used = raw.components.reduce((s, c) => s + (Number(c.max) || 0), 0);
+    const used = raw.components.reduce((s, c) => s + (c.bonus ? 0 : Number(c.max) || 0), 0);
     raw.components.push({ id: `s${uid()}`, name: t('newSection'), max: raw.total - used > 0 ? raw.total - used : 10 });
+  });
+  const addBonus = () => editDist((raw) => {
+    raw.components.push({ id: `b${uid()}`, name: t('bonusName'), max: 2, bonus: true });
   });
   const sectionEditor = (comp) => editing && (
     <SectionEdit comp={comp} total={total} lang={lang} onRemove={() => setRemoving(comp)}
@@ -27,6 +30,7 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
         if (patch.max !== undefined) rc.max = patch.max;
         if (patch.type === 'single') delete rc.items;
         if (patch.type === 'parts' && !rc.items) rc.items = { addable: true, combine: 'points' };
+        if (patch.bonus !== undefined) { if (patch.bonus) rc.bonus = true; else delete rc.bonus; }
       })} />
   );
 
@@ -74,6 +78,7 @@ export default function CourseView({ term, course, unit, onUnit, updateCourse, o
           {editing && (
             <div className="sections-foot">
               <button type="button" className="btn btn-secondary" onClick={addSection}><Icon name="plus" />{t('addSection')}</button>
+              <button type="button" className="btn btn-secondary" onClick={addBonus}><Icon name="plus" />{t('addBonus')}</button>
               <SectionsTotal sum={sum} total={total} />
             </div>
           )}
@@ -120,6 +125,10 @@ function SectionEdit({ comp, total, lang, onChange, onRemove }) {
       </div>
       <Segmented label={t('sectionType')} value={comp.items ? 'parts' : 'single'} onChange={(type) => onChange({ type })}
         options={[{ value: 'single', label: t('typeSingle') }, { value: 'parts', label: t('typeParts') }]} />
+      <label className="check">
+        <input type="checkbox" checked={!!comp.bonus} onChange={(e) => onChange({ bonus: e.target.checked })} />
+        {t('bonusToggle')}
+      </label>
     </div>
   );
 }
@@ -134,6 +143,7 @@ function Summary({ result, unit, onUnit }) {
         <span className="label-sm">{t('earned')}</span>
         <span className="stat-num" dir="ltr">{show(result.earned)}</span>
         <span className="faint">{t('ofTotal', { n: of })}</span>
+        {result.bonusEarned > 0 && <span className="faint bonus-line" dir="ltr">{t('inclBonus', { n: show(result.bonusEarned) })}</span>}
       </div>
       <div className="stat">
         <span className="label-sm">{t('maxPossible')}</span>
@@ -235,7 +245,7 @@ function ComponentRow({ comp, part, course, updateCourse, lang, head }) {
       <div className={`comp card ${head ? 'editing' : ''}`}>
         {head}
         <label className="comp-head" htmlFor={`s-${comp.id}`}>
-          <span className="comp-name">{name}</span>
+          <span className="comp-name">{name}{comp.bonus && !/^(bonus|بونص)$/i.test(name.trim()) && <span className="tag tag-pill bonus-tag">{t('bonusTag')}</span>}</span>
           <span className="score" dir="ltr">
             <NumInput id={`s-${comp.id}`} value={course.scores?.[comp.id] ?? ''} max={toNum(course.outOf?.[comp.id]) || comp.max}
               onChange={(v) => updateCourse((c) => { c.scores = { ...c.scores, [comp.id]: v }; })} />
@@ -266,7 +276,7 @@ function ComponentRow({ comp, part, course, updateCourse, lang, head }) {
     <div className={`comp card ${head ? 'editing' : ''}`}>
       {head}
       <div className="comp-head">
-        <span className="comp-name">{name}</span>
+        <span className="comp-name">{name}{comp.bonus && !/^(bonus|بونص)$/i.test(name.trim()) && <span className="tag tag-pill bonus-tag">{t('bonusTag')}</span>}</span>
         <span className="comp-value" dir="ltr">
           <b>{part.graded ? fmt(part.value) : '—'}</b> <span className="faint">/ {fmt(comp.max)}</span>
         </span>

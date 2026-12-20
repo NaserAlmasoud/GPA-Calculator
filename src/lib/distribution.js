@@ -15,6 +15,8 @@
 //                   "target": "formula", "range": 1.5, "of": "avg" } }
 //   ],
 //   "letter": { "mode": "curve" }  or  { "mode": "fixed", "cutoffs": {"A+": 95, ...} },
+//   bonus sections: { "id": "bonus", "name": "Bonus", "max": 3, "bonus": true }
+//     their points add to the total, but their max is not part of it (the course can go above 100%)
 //   "pastTerms": [                   optional: earlier terms' cutoffs, the student picks the closest
 //     { "term": "251", "average": 71.4, "cutoffs": {"A+": 93, "A": 88, ...} }
 //   ]
@@ -100,10 +102,12 @@ export function parseDistribution(text) {
       if (!keys.has(a.of)) return fail(`${where}: "adjust.of" must name one of the inputs`);
       comp.adjust = { type, inputs, target: String(a.target), range: isNum(a.range) ? a.range : 0, of: a.of };
     }
+    if (c.bonus === true) comp.bonus = true;
     components.push(comp);
   }
+  if (components.every((c) => c.bonus)) return fail('At least one section must not be a bonus section');
 
-  const sum = components.reduce((s, c) => s + c.max, 0);
+  const sum = components.reduce((s, c) => s + (c.bonus ? 0 : c.max), 0);
   const total = isNum(raw.total) && raw.total > 0 ? raw.total : sum;
 
   let letter = { mode: 'curve', cutoffs: null };

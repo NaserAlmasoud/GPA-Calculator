@@ -130,7 +130,7 @@ export function editDistribution(course, fn) {
   try { raw = course.distText ? JSON.parse(course.distText) : null; } catch { raw = null; }
   if (!raw || typeof raw !== 'object') raw = { total: 100, components: [] };
   if (!Array.isArray(raw.components)) raw.components = [];
-  if (raw.total == null) raw.total = raw.components.reduce((t, c) => t + (Number(c.max) || 0), 0) || 100;
+  if (raw.total == null) raw.total = raw.components.reduce((t, c) => t + (c.bonus ? 0 : Number(c.max) || 0), 0) || 100;
   fn(raw);
   if (!raw.components.length) { course.distText = ''; course.dist = null; return { ok: true }; }
   return applyDistribution(course, JSON.stringify(raw, null, 2));

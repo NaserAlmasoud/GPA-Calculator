@@ -50,6 +50,10 @@ export default function DistEditor({ draft, onChange }) {
             </div>
           )}
           {s.mode === 'open' && <p className="faint dist-note">{t('typeOpenHint')}</p>}
+          <label className="check">
+            <input type="checkbox" checked={!!s.bonus} onChange={(e) => set(i, { bonus: e.target.checked })} />
+            {t('bonusToggle')}
+          </label>
           {s.mode !== 'single' && (
             <label className="field-inline">
               <span>{t('dropWorst')}</span>
