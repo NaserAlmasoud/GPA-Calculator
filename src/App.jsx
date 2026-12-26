@@ -107,6 +107,7 @@ export default function App() {
     main = (
       <HomeView terms={terms} cumulative={cumulative}
         onOpenTerm={selectTerm}
+        onToggleExcluded={(id) => update((s) => { const tm = s.terms.find((x) => x.id === id); tm.excluded = !tm.excluded; })}
         onAddTerm={() => setModal({ type: 'addTerm' })}
         onOpenGrad={() => setModal({ type: 'grad' })} />
     );
@@ -125,6 +126,7 @@ export default function App() {
       <TermView term={activeTerm}
         onBack={goHome}
         onSummary={(k, v) => updateTerm((tm) => { tm.summary[k] = v; })}
+        onToggleExcluded={() => updateTerm((tm) => { tm.excluded = !tm.excluded; })}
         onSetLetter={setCourseLetter}
         onOpenCourse={(cid) => go(activeTerm.id, cid)}
         onAddCourse={() => setModal({ type: 'addCourse' })}

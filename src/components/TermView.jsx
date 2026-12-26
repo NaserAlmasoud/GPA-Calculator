@@ -2,7 +2,7 @@ import { useI18n, fmtGpa } from '../i18n.js';
 import { courseLetter, termSummary, MANUAL_LETTERS } from '../lib/grades.js';
 import { Icon, IconButton, NumInput } from './ui.jsx';
 
-export default function TermView({ term, onBack, onSummary, onOpenCourse, onSetLetter, onAddCourse, onRename, onDelete }) {
+export default function TermView({ term, onBack, onSummary, onToggleExcluded, onOpenCourse, onSetLetter, onAddCourse, onRename, onDelete }) {
   const { t } = useI18n();
   const s = termSummary(term);
   return (
@@ -14,8 +14,16 @@ export default function TermView({ term, onBack, onSummary, onOpenCourse, onSetL
         <div className="title-row">
           <h1 dir="auto">{term.name}</h1>
           <IconButton icon="edit" label={t('renameTerm')} onClick={onRename} />
+          <IconButton icon={term.excluded ? 'eyeOff' : 'eye'} label={term.excluded ? t('includeTerm') : t('excludeTerm')}
+            className={term.excluded ? 'excluded-btn on' : 'excluded-btn'} aria-pressed={!!term.excluded} onClick={onToggleExcluded} />
           <IconButton icon="trash" label={t('deleteTerm')} onClick={onDelete} />
         </div>
+        {term.excluded && (
+          <p className="excluded-note">
+            {t('termExcludedNote')}{' '}
+            <button type="button" className="btn btn-ghost small" onClick={onToggleExcluded}>{t('includeTerm')}</button>
+          </p>
+        )}
         <div className="term-stats">
           <span className="stat-big">{t('gpa')}: <b dir="ltr">{fmtGpa(s.gpa)}</b></span>
           <span className="muted">{t('credits', { n: s.credits })}</span>

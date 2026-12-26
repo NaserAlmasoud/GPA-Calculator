@@ -183,3 +183,12 @@ test('bonus sections add points outside the total, with no cap', () => {
   near(r.finalPct, 98);
   assert.equal(parseDistribution(JSON.stringify({ components: [{ id: 'b', max: 5, bonus: true }] })).ok, false);
 });
+
+test('excluded terms are left out of the cumulative GPA', () => {
+  const t1 = { id: 'a', name: '251', kind: 'summary', summary: { credits: '15', gpa: '3' }, courses: [] };
+  const t2 = { id: 'b', name: '262', kind: 'summary', summary: { credits: '15', gpa: '4' }, courses: [] };
+  near(cumulativeSummary([t1, t2]).gpa, 3.5);
+  const c = cumulativeSummary([t1, { ...t2, excluded: true }]);
+  near(c.gpa, 3);
+  assert.equal(c.gpaCredits, 15);
+});

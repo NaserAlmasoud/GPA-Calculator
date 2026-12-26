@@ -16,7 +16,7 @@ export default function Drawer({ terms, activeId, cumulative, onHome, onSelect, 
         {terms.map((term) => {
           const s = termSummary(term);
           return (
-            <button key={term.id} type="button" className="term-chip" aria-current={term.id === activeId ? 'page' : undefined}
+            <button key={term.id} type="button" className={`term-chip ${term.excluded ? 'excluded' : ''}`} aria-current={term.id === activeId ? 'page' : undefined}
               onClick={() => onSelect(term.id)}>
               <span className="term-chip-name">{term.name}</span>
               <span className="term-chip-gpa" dir="ltr">{fmtGpa(s.gpa)}</span>

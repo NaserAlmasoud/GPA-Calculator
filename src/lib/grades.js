@@ -273,6 +273,7 @@ export function cumulativeSummary(terms) {
   let quality = 0;
   let credits = 0;
   for (const t of terms) {
+    if (t.excluded) continue; // left out of the cumulative GPA (e.g. a planned or what-if term)
     const s = termSummary(t);
     gpaCredits += s.gpaCredits;
     quality += s.quality;

@@ -292,3 +292,14 @@ input[readonly] { color: var(--ink-muted); border-style: dashed; }
 /* bonus sections */
 .bonus-tag { margin-inline-start: var(--space-2); vertical-align: middle; font-size: 12px; background: var(--success); color: var(--on-accent); }
 .bonus-line { color: var(--success); }
+
+/* terms left out of the cumulative GPA */
+.term-card-wrap { position: relative; display: flex; }
+.term-card-wrap .term-card { flex: 1; }
+.term-card-toggle { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+.term-card-wrap.excluded .term-card { opacity: .6; border-style: dashed; }
+.excluded-tag { align-self: flex-start; margin-top: 4px; font-size: 12px; }
+.term-chip.excluded { opacity: .55; }
+.term-chip.excluded .term-chip-gpa { text-decoration: line-through; }
+.excluded-btn.on { color: var(--warning); }
+.excluded-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; color: var(--warning); font-size: 15px; }
